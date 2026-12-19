@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>window.FERRO_SUPA_URL="https://wessnukjnxszcpnuwzly.supabase.co";window.FERRO_SUPA_KEY="sb_publishable_1Fgdd5XABjhBxxhwiG_Piw_tmRUEiV-";</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>فيرو — لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#05342C; --logo:#1F5A3F; --mint2:#E7F3EC; --gold:#D5AD62;
+    --paper:#FFFFFF; --mint:#EDF5F1; --line:#E5EAE7; --ink:#161C19; --muted:#747D78;
+    --danger:#C0392B; --warn:#B7791F;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Cairo',system-ui,sans-serif;background:var(--mint);color:var(--ink);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit}
+  .hide{display:none !important}
+
+  /* ---------------- شاشة الدخول ---------------- */
+  #login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,var(--green),#0b4a3c 60%,#04241f);padding:20px}
+  .login-card{background:var(--paper);border-radius:24px;padding:28px;width:100%;max-width:400px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px}
+  .brand-mark{width:44px;height:44px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:var(--gold);font-weight:800;font-size:20px}
+  .brand h1{font-size:26px;margin:0;color:var(--green);letter-spacing:.5px}
+  .brand-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 22px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;background:#fafcfb;outline:none}
+  .field input:focus{border-color:var(--green);background:#fff}
+  .btn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--green);color:#fff;font-size:15px;font-weight:700}
+  .btn:disabled{opacity:.55}
+  .btn-bright{background:var(--green);border:1.5px solid var(--logo)}
+  .btn-ghost{background:#fff;color:var(--green);border:1.5px solid var(--line)}
+  .hint{margin-top:14px;font-size:13px;text-align:center;color:var(--muted);line-height:1.7}
+  .code-badge{display:inline-block;margin-top:8px;background:var(--mint);color:var(--green);font-weight:800;font-size:22px;letter-spacing:6px;padding:8px 16px;border-radius:12px}
+  .err{background:#FDECEA;color:var(--danger);padding:10px 12px;border-radius:12px;font-size:13px;margin-bottom:12px}
+
+  /* ---------------- الهيكل ---------------- */
+  #app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+  aside{background:var(--green);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  aside .logo{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
+  aside .logo .brand-mark{background:#0b4a3c}
+  aside .logo b{font-size:19px}
+  nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:#cfe0d9;text-decoration:none;font-size:14px}
+  nav a:hover{background:#0b4a3c;color:#fff}
+  nav a.active{background:#fff;color:var(--green);font-weight:700}
+  .side-foot{margin-top:auto;font-size:12px;color:#9db8ae;padding:10px 8px;line-height:1.6}
+  main{padding:22px 26px 60px;max-width:1200px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  header.top h2{margin:0;font-size:22px;color:var(--green)}
+  .who{font-size:13px;color:var(--muted)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+  .card{background:#fff;border-radius:18px;padding:16px 18px;border:1px solid var(--line)}
+  .card .k{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .card .v{font-size:26px;font-weight:800;color:var(--green)}
+  .card .v small{font-size:13px;font-weight:600;color:var(--muted)}
+
+  .panel{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden;margin-bottom:20px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+  .panel-head h3{margin:0;font-size:16px;color:var(--green)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--muted)}
+  .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:12px 14px;text-align:right;border-bottom:1px solid #f1f4f2;vertical-align:middle}
+  th{font-size:12px;color:var(--muted);font-weight:600;background:#fbfdfc}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  .p-search{background:#FFF6E5;color:var(--warn)}
+  .p-active{background:#E8F5FF;color:#1D6FA5}
+  .p-done{background:#E7F8EA;color:#1E7B34}
+  .p-cancel{background:#FDECEA;color:var(--danger)}
+  .p-ok{background:#E7F8EA;color:#1E7B34}
+  .p-pend{background:#FFF6E5;color:var(--warn)}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .mini{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--green)}
+  .mini.ok{border-color:#BFE7C8;color:#1E7B34}
+  .mini.bad{border-color:#F3C9C3;color:var(--danger)}
+  .empty{padding:34px;text-align:center;color:var(--muted);font-size:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
+  .grid2 > div{min-width:0;overflow-wrap:anywhere}
+  #content{max-width:100%;overflow-x:auto}
+  .panel td, .panel th{overflow-wrap:anywhere}
+  .kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #eef2f0;font-size:14px}
+  .toast{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:24px;background:var(--green);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.2);z-index:99}
+  @media (max-width:900px){
+    #app{grid-template-columns:1fr}
+    aside{position:static;height:auto;flex-direction:row;overflow-x:auto;align-items:center;padding:10px}
+    aside .logo{padding:0 8px 0 0}
+    nav{display:flex;gap:6px}
+    nav a{white-space:nowrap;padding:9px 12px;font-size:13px}
+    .side-foot{display:none}
+    main{padding:16px 14px 50px}
+    .grid2{grid-template-columns:1fr}
+    table{font-size:12.5px}
+    th,td{padding:10px 8px}
+  }
+  img.chat-thumb{display:block;margin-top:6px;max-width:120px;border-radius:8px;border:1px solid var(--line,#e5eae7)}
+</style>
+</head>
+<body>
+
+<!-- ==================== الدخول ==================== -->
+<div id="login">
+  <div class="login-card">
+    <div class="brand"><div class="brand-mark">F</div><h1>فيرو</h1></div>
+    <p class="brand-sub">لوحة تحكم المالك</p>
+    <div id="loginErr" class="err hide"></div>
+
+    <div id="stepLogin">
+      <div class="field">
+        <label>رقم موبايل الإدارة</label>
+        <input id="phone" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>كلمة السر</label>
+        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn" id="loginBtn">دخول</button>
+    </div>
+
+    <div class="hint">الدخول بأرقام الإدارة بس. لو مش عارف الرقم كلّم المسؤول.</div>
+  </div>
+</div>
+
+<!-- ==================== التطبيق ==================== -->
+<div id="app" class="hide">
+  <aside>
+    <div class="logo"><div class="brand-mark">F</div><b>فيرو</b></div>
+    <nav id="nav">
+      <a href="#overview" class="active" data-page="overview">📊 نظرة عامة</a>
+      <a href="#orders" data-page="orders">🧾 الطلبات</a>
+      <a href="#chats" data-page="chats">💬 المحادثات</a>
+      <a href="#merchants" data-page="merchants">🏪 المتاجر</a>
+      <a href="#couriers" data-page="couriers">🛵 المناديب</a>
+      <a href="#products" data-page="products">📦 المنتجات</a>
+      <a href="#users" data-page="users">👥 المستخدمين</a>
+      <a href="#offers" data-page="offers">🎁 العروض</a>
+      <a href="#notifications" data-page="notifications">🔔 الإشعارات</a>
+      <a href="#wheel" data-page="wheel">🎡 عجلة الحظ</a>
+      <a href="#referrals" data-page="referrals">🤝 الإحالات</a>
+      <a href="#reports" data-page="reports">📈 التقارير</a>
+      <a href="#coupons" data-page="coupons">🎟️ الكوبونات</a>
+      <a href="#settings" data-page="settings">⚙️ إعدادات التوصيل</a>
+    </nav>
+    <div class="side-foot">
+      <div id="whoAmI"></div>
+      <div style="margin-top:8px"><a href="#" id="logout" style="color:#cfe0d9">خروج</a></div>
+    </div>
+  </aside>
+  <main>
+    <header class="top">
+      <h2 id="pageTitle">نظرة عامة</h2>
+      <div class="who" id="lastSync"></div>
+    </header>
+    <div id="content"></div>
+  </main>
+</div>
+
+<div id="toast" class="toast hide"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+// ==================== الإعدادات ====================
+// بيتظبط من ملف الإعداد أو من الرابط: ?url=...&key=...
+const QS = new URLSearchParams(location.search);
+const SUPA_URL = QS.get('url') || window.FERRO_SUPA_URL || '';
+const SUPA_KEY = QS.get('key') || window.FERRO_SUPA_KEY || '';
+const SUPABASE_FN = SUPA_URL + '/functions/v1/auth';
+
+let sb = null;         // عميل Supabase
+let session = null;    // جلسة الدخول
+let me = null;         // بروفايل المالك
+let cache = { orders: [], chats: [], merchants: [], couriers: [], products: [], users: [], coupons: [], settings: {}, support: [] };
+let page = 'overview';
+let ordersFilter = 'all';
+
+const $ = (s) => document.querySelector(s);
+const money = (n) => (Number(n || 0)).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م';
+const dt = (s) => { if (!s) return '—'; const d = new Date(s); const p = (n) => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '، ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.remove('hide');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.add('hide'), 2600);
+}
+function showErr(msg) {
+  const e = $('#loginErr');
+  if (!msg) { e.classList.add('hide'); return; }
+  e.textContent = msg;
+  e.classList.remove('hide');
+}
+
+// ==================== الدخول ====================
+async function api(path, body) {
+  const r = await fetch(SUPABASE_FN, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY },
+    body: JSON.stringify({ action: path, ...body })
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.error) throw new Error(data.error || 'خطأ في السيرفر');
+  return data;
+}
+
+$('#loginBtn').onclick = async () => {
+  const phone = ($('#phone').value || '').trim().replace(/\D/g, '');
+  const pw = $('#password').value || '';
+  if (!/^01\d{9}$/.test(phone)) return showErr('اكتب رقم موبايل صحيح (١١ رقم)');
+  if (pw.length < 6) return showErr('اكتب كلمة السر');
+  showErr('');
+  $('#loginBtn').disabled = true;
+  try {
+    const email = '20' + phone.replace(/^0/, '') + '@ferro.app';
+    const out = await sb.auth.signInWithPassword({ email, password: pw });
+    if (out.error) throw new Error('الرقم أو كلمة السر غلط');
+    session = out.data.session;
+    await boot();
+  } catch (e) { showErr(e.message || 'مش قادر أدخل'); }
+  $('#loginBtn').disabled = false;
+};
+$('#password').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#loginBtn').click(); });
+
+$('#logout').onclick = async (e) => {
+  e.preventDefault();
+  await sb.auth.signOut();
+  location.reload();
+};
+
+// ==================== تشغيل ====================
+async function boot() {
+  if (!SUPA_URL || !SUPA_KEY) {
+    showErr('إعدادات المشروع ناقصة: لازم SUPA_URL و SUPA_KEY');
+    return;
+  }
+  sb = sb || window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+  if (!session) {
+    const got = await sb.auth.getSession();
+    session = got && got.data ? got.data.session : null;
+    if (!session) return; // هيقف على شاشة الدخول
+  }
+
+  const uid = session.user.id;
+  const { data: prof, error } = await sb.from('profiles').select('*').eq('id', uid).single();
+  if (error || !prof) { showErr('مش قادر أقرأ الحساب'); return; }
+  if (prof.role !== 'admin') {
+    await sb.auth.signOut();
+    showErr('الحساب ده مش حساب إدارة. دخول اللوحة للمالك بس.');
+    return;
+  }
+  me = prof;
+  $('#whoAmI').textContent = me.full_name + ' · ' + me.phone;
+  $('#login').classList.add('hide');
+  $('#app').classList.remove('hide');
+  await refreshAll();
+  setInterval(() => { if (page === 'overview' || page === 'orders') refreshOrders(); }, 20000);
+  route();
+}
+
+function route() {
+  const h = (location.hash || '#overview').slice(1);
+  page = ['overview','orders','chats','merchants','couriers','products','users','offers','coupons','notifications','wheel','referrals','reports','settings'].includes(h) ? h : 'overview';
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+  const titles = { overview:'نظرة عامة', orders:'الطلبات', chats:'المحادثات', merchants:'المتاجر', couriers:'المناديب', products:'المنتجات', users:'المستخدمين', offers:'العروض', notifications:'الإشعارات', wheel:'عجلة الحظ', referrals:'الإحالات', reports:'التقارير والأرباح', coupons:'الكوبونات', settings:'إعدادات التوصيل' };
+  $('#pageTitle').textContent = titles[page];
+  render();
+}
+window.addEventListener('hashchange', route);
+
+// ==================== تحميل البيانات ====================
+async function refreshOrders() {
+  const { data } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(300);
+  cache.orders = data || [];
+  $('#lastSync').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG');
+  if (page === 'overview' || page === 'orders') render();
+}
+
+async function refreshAll() {
+  const [orders, chats, merchants, couriers, products, users, coupons, settings, support, offers, apps, vreqs, ntypes, nlog, msg, banners, reviews, wallets, points, areas] = await Promise.all([
+    sb.from('orders').select('*').order('created_at', { ascending: false }).limit(300),
+    sb.from('order_messages').select('*').order('created_at', { ascending: false }).limit(300),
+    sb.from('merchant_profiles').select('*').order('created_at', { ascending: false }),
+    sb.from('courier_profiles').select('*, profiles:user_id(full_name, phone)').order('created_at', { ascending: false }),
+    sb.from('products').select('*, merchant_profiles(business_name)').order('created_at', { ascending: false }).limit(500),
+    sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(500),
+    sb.from('coupons').select('*').order('created_at', { ascending: false }),
+    sb.from('app_settings').select('*'),
+    sb.rpc('admin_support_threads'),
+    sb.from('courier_offers').select('*').order('created_at', { ascending: false }),
+    sb.rpc('admin_courier_applications'),
+    sb.from('vehicle_doc_requirements').select('*'),
+    sb.rpc('admin_notification_types'),
+    sb.rpc('admin_notifications_log', { p_limit: 60 }),
+    sb.rpc('admin_messaging_status'),
+    sb.from('banners').select('*').order('sort'),
+    sb.from('reviews').select('merchant_id, rating'),
+    sb.from('wallets').select('user_id, balance'),
+    sb.from('points_ledger').select('user_id, points'),
+    sb.from('service_areas').select('*').order('sort'),
+  ]);
+  cache.orders = orders.data || [];
+  cache.chats = chats.data || [];
+  cache.merchants = merchants.data || [];
+  cache.couriers = couriers.data || [];
+  cache.products = products.data || [];
+  cache.users = users.data || [];
+  cache.coupons = coupons.data || [];
+  cache.support = (typeof support !== 'undefined' && support.data) ? support.data : [];
+  cache.offers = (offers && offers.data) ? offers.data : [];
+  cache.courierApps = (apps && apps.data) ? apps.data : [];
+  cache.vehicleReqs = (vreqs && vreqs.data) ? vreqs.data : [];
+  cache.ntypes = (ntypes && ntypes.data) ? ntypes.data : [];
+  cache.nlog = (nlog && nlog.data) ? nlog.data : [];
+  cache.msg = (msg && msg.data) ? msg.data : { channels: [], outbox: [], providers: {} };
+  cache.banners = (banners && banners.data) ? banners.data : [];
+  cache.reviews = (reviews && reviews.data) ? reviews.data : [];
+  cache.wallets = (wallets && wallets.data) ? wallets.data : [];
+  cache.points = (points && points.data) ? points.data : [];
+  cache.areas = (areas && areas.data) ? areas.data : [];
+  cache.refStats = { total: 0, completed: 0, paid: 0 };
+  cache.refRows = [];
+  cache.settings = Object.fromEntries((settings.data || []).map(r => [r.key, r.value]));
+  $('#lastSync').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG');
+}
+
+// ==================== مساعدات العرض ====================
+const STATUS = {
+  searching: ['جاري البحث عن مندوب', 'p-search'],
+  accepted: ['قبله مندوب', 'p-active'],
+  picked_up: ['اتشحن', 'p-active'],
+  on_the_way: ['في الطريق', 'p-active'],
+  delivered: ['اتسلّم', 'p-done'],
+  cancelled: ['اتلغى', 'p-cancel'],
+};
+const stPill = (s) => { const [t, c] = STATUS[s] || [s, 'p-pend']; return '<span class="pill ' + c + '">' + t + '</span>'; };
+const docPill = (s) => s === 'approved' ? '<span class="pill p-ok">مقبول</span>' : s === 'rejected' ? '<span class="pill p-cancel">مرفوض</span>' : s === 'pending' ? '<span class="pill p-pend">قيد المراجعة</span>' : '<span class="pill p-pend">مش مكتمل</span>';
+const KIND_AR = { product:'طلب منتجات', bring:'مندوب يشتري', send:'توصيل حاجة', gift:'هدية', move:'نقل عفش' };
+const PAY_AR = { cash:'كاش', wallet:'محفظة', card:'بطاقة', fawry:'فوري' };
+const PAYST_AR = { pending:'في انتظار التحصيل', paid:'مدفوع', failed:'فشل', refunded:'مترجع' };
+const NOTIFKIND_AR = {
+  new_order:'طلب جديد', courier_docs_submitted:'مندوب رفع أوراقه', merchant_application:'تاجر طلب تفعيل',
+  document_rejected:'مستند اترفض', support_message:'رسالة دعم', order_cancelled:'طلب اتلغى',
+  order_delivered:'طلب اتوصل', offer_changed:'عرض اتغير', wheel_ready:'العجلة جاهزة',
+  courier_approved:'قبول مندوب', courier_rejected:'رفض مندوب', courier_pending:'مندوب رجع للمراجعة',
+  merchant_approved:'تفعيل متجر', merchant_rejected:'رفض متجر', merchant_suspended:'إيقاف متجر',
+  merchant_pending:'متجر رجع للمراجعة', account:'حساب', order:'طلب', offer:'عرض',
+  manual:'إرسال يدوي', broadcast:'إرسال للكل', general:'عام'
+};
+const ar = (map, v) => (v == null || v === '') ? '—' : (map[v] || v);
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function card(k, v, sub) { return '<div class="card"><div class="k">' + k + '</div><div class="v">' + v + (sub ? ' <small>' + sub + '</small>' : '') + '</div></div>'; }
+
+// ==================== الصفحات ====================
+function render() {
+  const c = $('#content');
+  if (page === 'overview') c.innerHTML = viewOverview();
+  else if (page === 'orders') c.innerHTML = viewOrders();
+  else if (page === 'chats') c.innerHTML = viewChats();
+  else if (page === 'merchants') c.innerHTML = viewMerchants();
+  else if (page === 'couriers') c.innerHTML = viewCouriers();
+  else if (page === 'products') c.innerHTML = viewProducts();
+  else if (page === 'users') c.innerHTML = viewUsers();
+  else if (page === 'offers') c.innerHTML = viewOffers();
+  else if (page === 'notifications') c.innerHTML = viewNotifications();
+  else if (page === 'wheel') c.innerHTML = viewWheel();
+  else if (page === 'referrals') c.innerHTML = viewReferrals();
+  else if (page === 'reports') c.innerHTML = viewReports();
+  else if (page === 'coupons') c.innerHTML = viewCoupons();
+  else if (page === 'settings') c.innerHTML = viewSettings();
+  wire();
+}
+
+function viewOverview() {
+  const today = new Date().toISOString().slice(0, 10);
+  const o = cache.orders;
+  const todayOrders = o.filter(x => (x.created_at || '').slice(0, 10) === today);
+  const sales = o.filter(x => x.status === 'delivered').reduce((a, x) => a + Number(x.total || 0), 0);
+  const active = o.filter(x => ['searching','accepted','picked_up','on_the_way'].includes(x.status)).length;
+  const online = cache.couriers.filter(x => x.is_online && x.status === 'approved').length;
+  const pendingM = cache.merchants.filter(x => x.status === 'pending').length;
+  const pendingC = cache.couriers.filter(x => x.status === 'pending').length;
+
+  const latest = o.slice(0, 8).map(x => '<tr><td>' + esc(x.order_no) + '</td><td>' + esc(x.customer_name) + '</td><td>' + money(x.total) + '</td><td>' + stPill(x.status) + '</td><td>' + dt(x.created_at) + '</td></tr>').join('');
+
+  return '<div class="cards">' +
+    card('طلبات اليوم', todayOrders.length) +
+    card('إجمالي المبيعات (المسلّمة)', money(sales)) +
+    card('طلبات نشطة', active) +
+    card('مناديب متصلين', online) +
+    card('متاجر', cache.merchants.length) +
+    card('مستخدمين', cache.users.length) +
+    '</div>' +
+    ((pendingM || pendingC) ? '<div class="panel"><div class="panel-head"><h3>محتاج مراجعتك</h3></div><div style="padding:16px 18px;font-size:14px">' +
+      (pendingM ? '<div>• ' + pendingM + ' متجر مستني الموافقة — <a href="#merchants">راجعهم</a></div>' : '') +
+      (pendingC ? '<div style="margin-top:6px">• ' + pendingC + ' مندوب مستني الموافقة — <a href="#couriers">راجعهم</a></div>' : '') +
+      '</div></div>' : '') +
+    '<div class="panel"><div class="panel-head"><h3>آخر الطلبات</h3></div>' +
+    (latest ? '<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th><th>الوقت</th></tr></thead><tbody>' + latest + '</tbody></table>' : '<div class="empty">مفيش طلبات لسه</div>') +
+    '</div>';
+}
+
+function viewOrders() {
+  const filters = [['all','الكل'],['searching','بحث'],['accepted','مقبول'],['picked_up','اتشحن'],['on_the_way','في الطريق'],['delivered','اتسلّم'],['cancelled','اتلغى']];
+  const chips = filters.map(([k, t]) => '<button class="chip ' + (ordersFilter === k ? 'on' : '') + '" data-filter="' + k + '">' + t + '</button>').join('');
+  const rows = cache.orders.filter(o => ordersFilter === 'all' || o.status === ordersFilter).map(o => {
+    const canCancel = ['searching','accepted'].includes(o.status);
+    return '<tr>' +
+      '<td><b>' + esc(o.order_no) + '</b><div style="color:#747D78;font-size:12px">' + esc(ar(KIND_AR, o.kind)) + '</div></td>' +
+      '<td>' + esc(o.customer_name) + '<div style="color:#747D78;font-size:12px">' + esc(o.customer_phone) + '</div></td>' +
+      '<td>' + esc(o.dropoff_address || '') + '</td>' +
+      '<td>' + money(o.total) + '<div style="color:#747D78;font-size:12px">توصيل ' + money(o.delivery_fee) + '</div></td>' +
+      '<td>' + stPill(o.status) + '</td>' +
+      '<td>' + dt(o.created_at) + '</td>' +
+      '<td class="actions"><button class="mini" data-odetail="' + o.id + '">تفاصيل</button>' +
+        (canCancel ? '<button class="mini bad" data-cancel="' + o.id + '">إلغاء</button>' : '') + '</td>' +
+      '</tr>';
+  }).join('');
+  return (orderDetail ? orderDetailPanel() : '') + '<div class="panel"><div class="panel-head"><h3>الطلبات (' + cache.orders.length + ')</h3><div class="filters">' + chips + '</div></div>' +
+    (rows ? '<table><thead><tr><th>الطلب</th><th>العميل</th><th>العنوان</th><th>المبلغ</th><th>الحالة</th><th>الوقت</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش طلبات في الفلتر ده</div>') + '</div>';
+}
+
+var orderDetail = null;
+var usersFilter = '';
+var orderItems = [];
+var orderEvents = [];
+
+function personName(id, kind) {
+  if (!id) return '—';
+  const pool = kind === 'courier' ? (cache.couriers || []) : kind === 'merchant' ? (cache.merchants || []) : (cache.users || []);
+  if (kind === 'courier') {
+    const c = pool.find(x => x.user_id === id);
+    return c ? ((c.profiles && c.profiles.full_name) || '') + ' — ' + ((c.profiles && c.profiles.phone) || '') : id.slice(0, 8);
+  }
+  if (kind === 'merchant') {
+    const m = pool.find(x => x.id === id || x.user_id === id);
+    return m ? (m.business_name || '') : id.slice(0, 8);
+  }
+  const u = pool.find(x => x.id === id);
+  return u ? ((u.full_name || '') + ' — ' + (u.phone || '')) : id.slice(0, 8);
+}
+
+function orderDetailPanel() {
+  const o = (cache.orders || []).find(x => x.id === orderDetail);
+  if (!o) return '';
+  const items = orderItems.map(i => '<tr><td>' + esc(i.name) + '</td><td>' + i.qty + '</td><td>' + money(i.price) + '</td><td>' + money(i.line_total) + '</td></tr>').join('');
+  const events = orderEvents.map(e => '<div class="kv"><span>' + esc(e.note || e.status) + '</span><span>' + dt(e.created_at) + '</span></div>').join('');
+  const row = (k, v) => '<div class="kv"><span>' + k + '</span><span>' + v + '</span></div>';
+  const timeline = [
+    ['اتعمل', o.created_at], ['قبله مندوب', o.accepted_at], ['اتشحن', o.picked_up_at],
+    ['في الطريق', o.on_the_way_at], ['اتسلّم', o.delivered_at], ['اتلغى', o.cancelled_at],
+  ].filter(t => t[1]).map(t => row(t[0], dt(t[1]))).join('');
+
+  return '<div class="panel"><div class="panel-head"><h3>تفاصيل الطلب ' + esc(o.order_no) + '</h3>' +
+    '<div class="actions">' + stPill(o.status) + '<button class="mini" id="odetailClose">إغلاق</button></div></div>' +
+    '<div style="padding:16px;display:grid;grid-template-columns:1fr;gap:6px">' +
+      '<div>' +
+        row('النوع', esc(ar(KIND_AR, o.kind))) +
+        row('العميل', esc(o.customer_name || '') + ' — ' + esc(o.customer_phone || '')) +
+        row('مندوب', esc(personName(o.courier_id, 'courier'))) +
+        row('تاجر', esc(personName(o.merchant_id, 'merchant'))) +
+        row('الاستلام', esc(o.pickup_address || '—')) +
+        row('التسليم', esc(o.dropoff_address || '—')) +
+        row('المسافة', (o.distance_km != null ? Number(o.distance_km).toFixed(1) + ' كم' : '—')) +
+        row('طريقة الدفع', esc(ar(PAY_AR, o.payment_method)) + ' — ' + esc(ar(PAYST_AR, o.payment_status))) +
+        (o.cancel_reason ? row('سبب الإلغاء', '<span style="color:#C0392B">' + esc(o.cancel_reason) + '</span>') : '') +
+        (o.dispute_reason ? row('اعتراض على الفاتورة', esc(o.dispute_reason)) : '') +
+      '</div>' +
+      '<div>' +
+        row('الإجمالي', '<b>' + money(o.total) + '</b>') +
+        row('قيمة الطلب', money(o.subtotal)) +
+        row('خصم', money(o.discount)) +
+        row('توصيل', money(o.delivery_fee)) +
+        row('خدمة', money(o.service_fee)) +
+        row('رسوم إلغاء', money(o.cancel_fee)) +
+        row('الفاتورة', o.invoice_amount != null ? money(o.invoice_amount) : '—') +
+        row('كاش محصّل', o.cash_collected ? 'أيوه' : 'لأ') +
+        timeline +
+      '</div>' +
+    '</div>' +
+    (items ? '<div style="padding:0 16px 16px"><h3 style="font-size:14px;color:#05342C">الأصناف</h3>' +
+      '<table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + items + '</tbody></table></div>' : '') +
+    (events ? '<div style="padding:0 16px 18px"><h3 style="font-size:14px;color:#05342C">سجل الطلب</h3>' + events + '</div>' : '') +
+    '</div>';
+}
+
+function viewChats() {
+  const roleAr = { customer:'العميل', courier:'المندوب', merchant:'التاجر', admin:'الإدارة' };
+  const rows = cache.chats.map(m => {
+    const o = cache.orders.find(x => x.id === m.order_id) || {};
+    const img = m.image_url
+      ? '<img class="chat-thumb" data-path="' + esc(m.image_url) + '" alt="صورة" />'
+      : '';
+    return '<tr>' +
+      '<td><b>' + esc(o.order_no || '—') + '</b><div style="color:#747D78;font-size:12px">' + esc(o.customer_name || '') + '</div></td>' +
+      '<td><span class="pill ' + (m.sender_role === 'courier' ? 'p-active' : 'p-ok') + '">' + esc(roleAr[m.sender_role] || m.sender_role) + '</span></td>' +
+      '<td>' + (m.kind === 'invoice' ? '<b>فاتورة</b> ' : '') + esc(m.body || '') + img + '</td>' +
+      '<td>' + dt(m.created_at) + '</td>' +
+      '</tr>';
+  }).join('');
+  const sup = (cache.support || []).map(t => {
+    const un = Number(t.unread || 0);
+    return '<tr>' +
+      '<td><b>' + esc(t.name || '—') + '</b><div style="color:#747D78;font-size:12px">' + esc(t.phone || '') + '</div></td>' +
+      '<td>' + esc(t.last_body || '') + '</td>' +
+      '<td>' + dt(t.last_at) + '</td>' +
+      '<td>' + (un ? '<span class="pill p-pend">' + un + ' جديد</span>' : '<span class="pill p-ok">مقروء</span>') + '</td>' +
+      '<td class="actions"><button class="mini ok" data-sup="' + esc(t.user_id) + '">فتح ورد</button></td>' +
+      '</tr>';
+  }).join('');
+  const supportPanel = '<div class="panel"><div class="panel-head"><h3>شات خدمة العملاء (' + (cache.support || []).length + ')</h3><button class="mini" id="reloadSupport">تحديث</button></div>' +
+    (sup ? '<table><thead><tr><th>المندوب</th><th>آخر رسالة</th><th>الوقت</th><th>الحالة</th><th></th></tr></thead><tbody>' + sup + '</tbody></table>'
+         : '<div class="empty">مفيش رسايل دعم لسه</div>') +
+    '<div class="hint" style="padding:12px 18px">رسايل المندوبين لخدمة العملاء. الرد من هنا بيوصل للمندوب كإشعار.</div></div>';
+  return supportPanel + '<div class="panel"><div class="panel-head"><h3>محادثات الطلبات (' + cache.chats.length + ')</h3><button class="mini" id="reloadChats">تحديث</button></div>' +
+    (rows ? '<table><thead><tr><th>الطلب</th><th>مين</th><th>الرسالة</th><th>الوقت</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش رسايل لسه</div>') +
+    '<div class="hint" style="padding:12px 18px">كل رسايل الشات بين العميل والمندوب بتتسجل هنا للمراجعة.</div></div>';
+}
+
+var editingBanner = null;
+
+function viewMerchants() {
+  const list = (cache.merchants || []).map(m => {
+    const rs = (cache.reviews || []).filter(r => r.merchant_id === m.id && r.rating != null);
+    const avg = rs.length ? rs.reduce((a, r) => a + Number(r.rating), 0) / rs.length : 0;
+    return Object.assign({}, m, { reviews_count: rs.length, reviews_avg: avg });
+  });
+  const rows = list.map(m => {
+    const pend = m.status === 'pending';
+    return '<tr>' +
+      '<td><b>' + esc(m.business_name) + '</b><div style="color:#747D78;font-size:12px">' + esc(m.category || '') + ' · ' + esc(m.area || '') + '</div></td>' +
+      '<td>' + esc(m.phone || '') + '</td>' +
+      '<td>' + (m.doc_url ? '<img data-docimg="' + esc(m.doc_url) + '" data-docbucket="order-invoices" style="width:56px;height:56px;object-fit:cover;border-radius:8px;background:#f2f5f3" />' : '—') + '</td>' +
+      '<td>' + docPill(m.status) + (m.rejection_reason ? '<div style="color:#C0392B;font-size:12px">' + esc(m.rejection_reason) + '</div>' : '') + '</td>' +
+      '<td>' + (m.reviews_count ? (Number(m.reviews_avg || 0).toFixed(1) + ' ★ (' + m.reviews_count + ')') : '—') + '</td>' +
+      '<td class="actions">' +
+        (m.status !== 'approved' ? '<button class="mini ok" data-mapprove="' + m.user_id + '">تفعيل</button>' : '') +
+        (m.status !== 'rejected' ? '<button class="mini bad" data-mreject="' + m.user_id + '">رفض</button>' : '') +
+        (m.status === 'approved' ? '<button class="mini bad" data-msuspend="' + m.user_id + '">إيقاف</button>' : '') +
+        '<button class="mini" data-mdetail="' + m.id + '">تفاصيل</button>' +
+      '</td></tr>';
+  }).join('');
+  const pendCount = list.filter(m => m.status === 'pending').length;
+
+  const banners = (cache.banners || []).map(b => '<tr>' +
+    '<td>' + (b.image_url ? '<img data-bimg="' + esc(b.image_url) + '" style="width:120px;border-radius:10px;background:#f2f5f3" />' : '—') + '</td>' +
+    '<td><b>' + esc(b.title || '') + '</b><div style="color:#747D78;font-size:12px">' + esc(b.subtitle || '') + '</div></td>' +
+    '<td>' + (b.is_active ? '<span class="pill p-ok">ظاهر</span>' : '<span class="pill p-pend">مخفي</span>') + '</td>' +
+    '<td class="actions"><button class="mini" data-btoggle="' + b.id + '" data-cur="' + (b.is_active ? '1' : '0') + '">' + (b.is_active ? 'إخفاء' : 'إظهار') + '</button>' +
+    '<button class="mini bad" data-bdel="' + b.id + '">حذف</button></td>' +
+    '</tr>').join('');
+
+  return '<div class="panel"><div class="panel-head"><h3>طلبات تفعيل المتاجر (' + pendCount + ')</h3><span class="who">الملف بيراجع منه صاحب اللوحة أوراق المتجر</span></div>' +
+    (rows ? '<table><thead><tr><th>المتجر</th><th>التليفون</th><th>الملف</th><th>الحالة</th><th>التقييم</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش متاجر مسجلة</div>') + '</div>' +
+
+    '<div class="panel"><div class="panel-head"><h3>بانرات الصفحة الرئيسية (' + (cache.banners || []).length + ')</h3></div>' +
+    (banners ? '<table><thead><tr><th>الصورة</th><th>البانر</th><th>الحالة</th><th></th></tr></thead><tbody>' + banners + '</tbody></table>' : '<div class="empty">مفيش بانرات</div>') +
+    '<div style="padding:16px;display:grid;grid-template-columns:1fr;gap:6px">' +
+      '<div class="field"><label>عنوان البانر</label><input id="bTitle" placeholder="مثال: توصيل مجاني فوق 150 جنيه" /></div>' +
+      '<div class="field"><label>سطر تحت العنوان</label><input id="bSub" placeholder="اختياري" /></div>' +
+      '<div class="field"><label>صورة البانر</label>' +
+        '<div style="display:flex;gap:8px;align-items:center">' +
+          '<input type="file" id="bFile" accept="image/*" style="padding:9px;border:1.5px solid var(--line);border-radius:14px;background:#fafcfb;width:100%" />' +
+          '<img id="bPreview" style="width:56px;height:40px;object-fit:cover;border-radius:8px;display:none" />' +
+        '</div></div>' +
+      '<div class="field"><label>الترتيب</label><input id="bSort" type="number" value="0" /></div>' +
+    '</div>' +
+    '<div style="padding:0 16px 18px"><button class="btn" id="bAdd">إضافة بانر</button></div></div>';
+}
+
+function viewNotifications() {
+  const types = cache.ntypes || [];
+  const log = (cache.nlog || []).filter(n => (Date.now() - new Date(n.created_at).getTime()) < 7 * 864e5);
+  const rows = types.map(t => '<tr>' +
+    '<td><b>' + esc(t.label_ar) + '</b><div style="color:#747D78;font-size:12px">' + esc(t.key) + '</div></td>' +
+    '<td>' + (t.audience === 'admin' ? 'لصاحب اللوحة' : t.audience === 'courier' ? 'للمناديب' : 'للمستخدم واللوحة') + '</td>' +
+    '<td>' + Number(t.sent_7d || 0) + '</td>' +
+    '<td>' + (t.enabled ? '<span class="pill p-ok">شغال</span>' : '<span class="pill p-pend">موقوف</span>') + '</td>' +
+    '<td><label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" data-ntype="' + esc(t.key) + '"' + (t.enabled ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#05342C" />' + (t.enabled ? 'شغال' : 'موقوف') + '</label></td>' +
+    '</tr>').join('');
+
+  const users = (cache.users || []).map(u => '<option value="' + u.id + '">' + esc((u.full_name || 'بدون اسم') + ' — ' + (u.phone || '')) + '</option>').join('');
+  const logRows = log.map(n => '<tr>' +
+    '<td><b>' + esc(n.title) + '</b><div style="color:#747D78;font-size:12px;max-width:320px">' + esc(n.body) + '</div></td>' +
+    '<td>' + esc(n.user || '') + '<div style="color:#747D78;font-size:12px">' + esc(n.phone || '') + '</div></td>' +
+    '<td>' + esc(ar(NOTIFKIND_AR, n.kind)) + '</td>' +
+    '<td>' + dt(n.created_at) + '</td>' +
+    '</tr>').join('');
+
+  const m = cache.msg || {};
+  const channels = (m.channels || []).map(c => {
+    const prov = (m.providers || {})[c.key] || {};
+    const provName = c.key === 'inapp' ? 'جوه التطبيق' : (prov.provider || 'لسه متركّبش');
+    return '<tr>' +
+      '<td><b>' + esc(c.label_ar) + '</b></td>' +
+      '<td>' + esc(provName) + '</td>' +
+      '<td>' + Number(c.pending || 0) + ' معلّقة</td>' +
+      '<td>' + Number(c.sent || 0) + ' اتبعتت</td>' +
+      '<td><label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" data-channel="' + esc(c.key) + '"' + (c.enabled ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#05342C" />' + (c.enabled ? 'مفتوحة' : 'مقفولة') + '</label></td>' +
+      '</tr>';
+  }).join('');
+  const outbox = (m.outbox || []).map(o => {
+    const st = o.status === 'sent' ? '<span class="pill p-ok">اتبعتت</span>'
+      : o.blocked_reason === 'channel_off' ? '<span class="pill p-pend">معلّقة — القناة مقفولة</span>'
+      : o.blocked_reason === 'provider_missing' ? '<span class="pill p-pend">معلّقة — المزوّد لسه مش متركّب</span>'
+      : '<span class="pill p-pend">معلّقة</span>';
+    return '<tr>' +
+      '<td>' + (o.channel === 'sms' ? 'SMS' : o.channel === 'whatsapp' ? 'واتساب' : 'التطبيق') + '</td>' +
+      '<td><b>' + esc(o.title) + '</b><div style="color:#747D78;font-size:12px;max-width:320px">' + esc(o.body) + '</div></td>' +
+      '<td dir="ltr">' + esc(o.phone || '—') + '</td>' +
+      '<td>' + st + '</td>' +
+      '<td>' + dt(o.created_at) + '</td>' +
+      '</tr>';
+  }).join('');
+
+  return '<div class="panel"><div class="panel-head"><h3>قنوات الرسائل</h3><span class="who">كل قناة ليها مفتاح لوحده — الرسالة اللي قناتها مقفولة بتتحفظ معلّقة وتتبعت أول ما تتفتح</span></div>' +
+    '<table><thead><tr><th>القناة</th><th>المزوّد</th><th>في الانتظار</th><th>اتبعت</th><th>التشغيل</th></tr></thead><tbody>' + channels + '</tbody></table></div>' +
+
+    '<div class="panel"><div class="panel-head"><h3>صندوق الصادر (' + (m.outbox || []).length + ')</h3></div>' +
+    (outbox ? '<table><thead><tr><th>القناة</th><th>الرسالة</th><th>الرقم</th><th>الحالة</th><th>الوقت</th></tr></thead><tbody>' + outbox + '</tbody></table>' : '<div class="empty">مفيش رسائل لسه</div>') + '</div>' +
+
+    '<div class="panel"><div class="panel-head"><h3>أنواع الإشعارات</h3><span class="who">أي نوع تقفله مش هيتبعت لأي حد</span></div>' +
+    (rows ? '<table><thead><tr><th>النوع</th><th>لمين</th><th>اتبعت في 7 أيام</th><th>الحالة</th><th>التشغيل</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش أنواع</div>') + '</div>' +
+
+    '<div class="panel"><div class="panel-head"><h3>إرسال إشعار</h3></div>' +
+    '<div style="padding:16px;display:grid;grid-template-columns:1fr;gap:6px">' +
+      '<div class="field"><label>لمين</label><select id="nUser" style="width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;background:#fafcfb">' +
+        '<option value="">كل المستخدمين</option>' + users + '</select></div>' +
+      '<div class="field"><label>العنوان</label><input id="nTitle" placeholder="مثال: خصم 15% النهاردة" /></div>' +
+      '<div class="field" style="grid-column:1/-1"><label>الرسالة</label><input id="nBody" placeholder="اكتب نص الإشعار" /></div>' +
+    '</div>' +
+    '<div style="padding:0 16px 18px"><button class="btn" id="nSend">إرسال</button></div></div>' +
+
+    '<div class="panel"><div class="panel-head"><h3>آخر الإشعارات في 7 أيام (' + log.length + ')</h3></div>' +
+    (logRows ? '<table><thead><tr><th>الإشعار</th><th>المستخدم</th><th>النوع</th><th>الوقت</th></tr></thead><tbody>' + logRows + '</tbody></table>' : '<div class="empty">مفيش إشعارات لسه</div>') + '</div>';
+}
+
+function viewReports() {
+  const o = cache.orders || [];
+  const done = o.filter(x => x.status === 'delivered');
+  const cancelled = o.filter(x => x.status === 'cancelled');
+  const sales = done.reduce((a, x) => a + Number(x.total || 0), 0);
+  const fees = done.reduce((a, x) => a + Number(x.service_fee || 0), 0);
+  const delivery = done.reduce((a, x) => a + Number(x.delivery_fee || 0), 0);
+  const cancelFees = cancelled.reduce((a, x) => a + Number(x.cancel_fee || 0), 0);
+  const walletsTotal = (cache.wallets || []).reduce((a, w) => a + Number(w.balance || 0), 0);
+
+  const days = {};
+  o.forEach(x => {
+    const d = (x.created_at || '').slice(0, 10);
+    if (!d) return;
+    days[d] = days[d] || { count: 0, total: 0, done: 0 };
+    days[d].count++;
+    days[d].total += Number(x.total || 0);
+    if (x.status === 'delivered') days[d].done++;
+  });
+  const dayRows = Object.keys(days).sort().reverse().slice(0, 7).map(d =>
+    '<tr><td>' + d + '</td><td>' + days[d].count + '</td><td>' + days[d].done + '</td><td>' + money(days[d].total) + '</td></tr>').join('');
+
+  const byCourier = {};
+  done.forEach(x => { if (x.courier_id) { byCourier[x.courier_id] = (byCourier[x.courier_id] || 0) + 1; } });
+  const topCouriers = Object.keys(byCourier).sort((a, b) => byCourier[b] - byCourier[a]).slice(0, 5)
+    .map(id => '<div class="kv"><span>' + esc(personName(id, 'courier')) + '</span><span>' + byCourier[id] + ' توصيلة</span></div>').join('');
+
+  return '<div class="cards">' +
+    card('طلبات مسلّمة', done.length) + card('إجمالي المبيعات', money(sales)) +
+    card('رسوم الخدمة', money(fees)) + card('رسوم التوصيل', money(delivery)) +
+    card('رسوم الإلغاء', money(cancelFees)) + card('أرصدة المحافظ', money(walletsTotal)) +
+    '</div>' +
+    '<div class="panel"><div class="panel-head"><h3>آخر 7 أيام</h3></div>' +
+      (dayRows ? '<table><thead><tr><th>اليوم</th><th>طلبات</th><th>مسلّمة</th><th>قيمة الطلبات</th></tr></thead><tbody>' + dayRows + '</tbody></table>' : '<div class="empty">مفيش طلبات في الفترة دي</div>') + '</div>' +
+    '<div class="panel"><div class="panel-head"><h3>أكتر مناديب توصيلًا</h3></div>' +
+      (topCouriers || '<div class="empty">مفيش توصيلات لسه</div>') + '</div>';
+}
+
+function viewWheel() {
+  const w = cache.settings.wheel || {};
+  const prizes = w.prizes || [];
+  const totalW = prizes.reduce((a, p) => a + Number(p.weight || 0), 0) || 1;
+  const rows = prizes.map((p, i) =>
+    '<tr><td><b>' + esc(p.label) + '</b><div style="color:#747D78;font-size:12px">' + esc(p.kind) + '</div></td>' +
+    '<td>' + Number(p.value || 0) + '</td>' +
+    '<td><input data-wweight="' + i + '" type="number" min="0" value="' + Number(p.weight || 0) + '" style="width:90px;padding:8px;border:1.5px solid var(--line);border-radius:10px" /></td>' +
+    '<td>' + (Math.round((Number(p.weight || 0) / totalW) * 100)) + '%</td>' +
+    '<td class="actions"><button class="mini bad" data-wdel="' + i + '">حذف</button></td></tr>').join('');
+  return '<div class="panel"><div class="panel-head"><h3>جوائز العجلة وأوزانها</h3><span class="who">الوزن بيحدد فرصة ظهور الجايزة — والنسبة محسوبة من مجموع الأوزان</span></div>' +
+    (rows ? '<table><thead><tr><th>الجايزة</th><th>القيمة</th><th>الوزن</th><th>الفرصة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش جوائز</div>') +
+    '<div style="padding:16px" class="grid2">' +
+      '<div class="field"><label>اسم الجايزة</label><input id="wLabel" placeholder="مثال: 20 نقطة" /></div>' +
+      '<div class="field"><label>النوع</label><select id="wKind" style="width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px"><option value="points">نقاط</option><option value="coupon">قسيمة</option><option value="promo">بروموكود</option></select></div>' +
+      '<div class="field"><label>القيمة</label><input id="wValue" type="number" value="10" /></div>' +
+      '<div class="field"><label>الوزن</label><input id="wWeight" type="number" value="10" /></div>' +
+      '<div class="field"><label>وقت الانتظار بين اللفات (ساعات)</label><input id="wCool" type="number" value="' + Number(w.cooldown_hours || 24) + '" /></div>' +
+    '</div>' +
+    '<div style="padding:0 16px 18px;display:flex;gap:8px"><button class="btn" id="wSave">حفظ التغييرات</button><button class="btn btn-ghost" id="wAdd" style="max-width:220px">إضافة جايزة</button></div></div>';
+}
+
+function viewReferrals() {
+  const r = cache.settings.referral || {};
+  const reward = Number(r.reward_amount != null ? r.reward_amount : 100);
+  const cycle = Number(r.cycle_size != null ? r.cycle_size : 3);
+  const refs = cache.refStats || { total: 0, completed: 0, paid: 0 };
+  return '<div class="cards">' + card('إجمالي الإحالات', refs.total) + card('مكتملة', refs.completed) + card('مكافآت مدفوعة', money(refs.paid)) + '</div>' +
+    '<div class="panel"><div class="panel-head"><h3>إعدادات الإحالة</h3></div>' +
+    '<div style="padding:16px" class="grid2">' +
+      '<div class="field"><label>مكافأة الإحالة (جنيه)</label><input id="rAmount" type="number" value="' + reward + '" /></div>' +
+      '<div class="field"><label>عدد الأشخاص في الدورة</label><input id="rCycle" type="number" value="' + cycle + '" /></div>' +
+    '</div>' +
+    '<div style="padding:0 16px 18px"><button class="btn" id="rSave">حفظ</button></div></div>' +
+    '<div class="panel"><div class="panel-head"><h3>آخر الإحالات</h3></div>' +
+    ((cache.refRows || []).length ? '<table><thead><tr><th>المُحيل</th><th>الجديد</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>' +
+      cache.refRows.map(x => '<tr><td>' + esc(x.referrer || '') + '</td><td>' + esc(x.invited || '') + '</td><td>' + esc(x.status_ar || '') + '</td><td>' + dt(x.created_at) + '</td></tr>').join('') +
+      '</tbody></table>' : '<div class="empty">مفيش إحالات لسه</div>') + '</div>';
+}
+
+var reviewCourier = null;
+var editingOffer = null;
+var VEHICLES = ['motorbike','car','bicycle','foot'];
+var VEH_LABEL = { motorbike:'موتوسيكل', car:'عربية', bicycle:'عجلة', foot:'مشي على الرجل' };
+var DOC_LABEL = {
+  id_front:'بطاقة الرقم القومي — الوجه',
+  id_back:'بطاقة الرقم القومي — الظهر',
+  selfie:'صورة شخصية واضحة بدون كاب أو نظارة',
+  moto_license_front:'رخصة الموتوسيكل — الوجه',
+  moto_license_back:'رخصة الموتوسيكل — الظهر',
+  driving_license_front:'رخصة القيادة — الوجه',
+  driving_license_back:'رخصة القيادة — الظهر',
+  vehicle_license_front:'رخصة المركبة — الوجه',
+  vehicle_license_back:'رخصة المركبة — الظهر',
+  criminal_record:'فيش جنائي'
+};
+var DOC_ORDER = Object.keys(DOC_LABEL);
+
+function docsSummary(c) {
+  const req = (c.requirements || []).filter(r => r.is_required).map(r => r.doc_type);
+  const docs = c.documents || [];
+  const ok = req.filter(t => docs.some(d => d.doc_type === t && d.status === 'approved')).length;
+  return ok + ' من ' + req.length;
+}
+
+function courierDetail() {
+  const c = (cache.courierApps || []).find(x => x.user_id === reviewCourier);
+  if (!c) return '';
+  const docs = c.documents || [];
+  const req = (c.requirements || []).slice().sort((a, b) => (b.is_required ? 1 : 0) - (a.is_required ? 1 : 0));
+  const cards = req.map(r => {
+    const d = docs.find(x => x.doc_type === r.doc_type);
+    const st = d ? docPill(d.status) : '<span class="pill" style="background:#F1F4F2;color:#747D78">لسه مارفعش</span>';
+    const img = d ? '<img data-docimg="' + esc(d.file_url) + '" alt="" style="width:100%;border-radius:12px;border:1px solid var(--line);margin-top:10px;background:#f6f8f7;min-height:70px" />' : '<div style="margin-top:10px;border:1.5px dashed #DDE3E0;border-radius:12px;padding:22px;text-align:center;color:#9AA5A0;font-size:12.5px">المندوب لسه مارفعش المستند ده</div>';
+    const acts = d ? ('<div class="actions" style="margin-top:10px">' +
+      (d.status !== 'approved' ? '<button class="mini ok" data-dok="' + d.id + '">قبول المستند</button>' : '') +
+      (d.status !== 'rejected' ? '<button class="mini bad" data-dno="' + d.id + '">رفض المستند</button>' : '') + '</div>') : '';
+    return '<div style="border:1px solid var(--line);border-radius:16px;padding:14px">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
+      '<b style="font-size:13.5px;line-height:1.5">' + esc(DOC_LABEL[r.doc_type] || r.doc_type) + '</b>' + st + '</div>' +
+      '<div style="color:#747D78;font-size:12px;margin-top:4px">' + (r.is_required ? 'مطلوب' : 'اختياري') + '</div>' +
+      (d && d.rejection_reason ? '<div style="color:#C0392B;font-size:12.5px;margin-top:6px">سبب الرفض: ' + esc(d.rejection_reason) + '</div>' : '') +
+      img + acts + '</div>';
+  }).join('');
+  return '<div class="panel"><div class="panel-head"><h3>مراجعة مستندات: ' + esc(c.full_name || '—') + ' — ' + esc(VEH_LABEL[c.vehicle_type] || c.vehicle_type || '') + '</h3>' +
+    '<div class="actions">' + docPill(c.status) +
+      (c.status !== 'approved' ? '<button class="mini ok" data-appok="' + c.user_id + '">قبول الطلب</button>' : '') +
+      (c.status !== 'rejected' ? '<button class="mini bad" data-appno="' + c.user_id + '">رفض الطلب</button>' : '') +
+      (c.status === 'rejected' ? '<button class="mini" data-apppend="' + c.user_id + '">إرجاع للمراجعة</button>' : '') +
+      '<button class="mini" id="reviewClose">إغلاق</button></div></div>' +
+    '<div style="padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">' +
+    (cards || '<div class="empty">مفيش مستندات مطلوبة للنوع ده</div>') + '</div></div>';
+}
+
+function requirementsPanel() {
+  const reqs = cache.vehicleReqs || [];
+  const has = (v, t) => reqs.some(r => r.vehicle_type === v && r.doc_type === t && r.is_required);
+  const known = (v, t) => reqs.some(r => r.vehicle_type === v && r.doc_type === t);
+  const types = DOC_ORDER.filter(t => reqs.some(r => r.doc_type === t));
+  const head = '<tr><th>المستند</th>' + VEHICLES.map(v => '<th style="text-align:center">' + VEH_LABEL[v] + '</th>').join('') + '</tr>';
+  const rows = types.map(t => '<tr><td>' + esc(DOC_LABEL[t] || t) + '</td>' +
+    VEHICLES.map(v => '<td style="text-align:center">' +
+      (known(v, t)
+        ? '<input type="checkbox" data-vreq="' + v + '|' + t + '"' + (has(v, t) ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#05342C" />'
+        : '<span style="color:#c3ccc8">—</span>') +
+      '</td>').join('') + '</tr>').join('');
+  return '<div class="panel"><div class="panel-head"><h3>المستندات المطلوبة لكل نوع مركبة</h3>' +
+    '<span class="who">أي تغيير هنا بيتحفظ فورًا وبيتحدث على حالة المناديب</span></div>' +
+    '<table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
+}
+
+function viewCouriers() {
+  const apps = cache.courierApps || [];
+  const rows = apps.map(c => {
+    const done = (cache.orders || []).filter(o => o.courier_id === c.user_id && o.status === 'delivered');
+    const earned = done.reduce((a, o) => a + Number(o.delivery_fee || 0) * 0.9, 0);
+    const rs = (cache.reviews || []).filter(r => r.courier_id === c.user_id && r.rating != null);
+    const avg = rs.length ? (rs.reduce((a, r) => a + Number(r.rating), 0) / rs.length) : 0;
+    const blocked = (cache.users || []).find(u => u.id === c.user_id && u.is_blocked);
+    return '<tr>' +
+      '<td><b>' + esc(c.full_name || '—') + '</b><div style="color:#747D78;font-size:12px">' + esc(c.phone || '') + '</div></td>' +
+      '<td>' + esc(VEH_LABEL[c.vehicle_type] || c.vehicle_type || '') + '</td>' +
+      '<td>' + docsSummary(c) + '</td>' +
+      '<td>' + docPill(c.status) + (blocked ? ' <span class="pill p-cancel">موقوف</span>' : '') + '</td>' +
+      '<td>' + done.length + '</td>' +
+      '<td>' + money(earned) + '</td>' +
+      '<td>' + (rs.length ? avg.toFixed(1) + ' ★ (' + rs.length + ')' : '—') + '</td>' +
+      '<td class="actions"><button class="mini" data-review="' + c.user_id + '">مراجعة المستندات</button>' +
+        '<button class="mini ' + (blocked ? 'ok' : 'bad') + '" data-cblock="' + c.user_id + '" data-cur="' + (blocked ? '1' : '0') + '">' + (blocked ? 'تفعيل' : 'إيقاف') + '</button>' +
+      '</td>' +
+      '</tr>';
+  }).join('');
+  return (reviewCourier ? courierDetail() : '') +
+    '<div class="panel"><div class="panel-head"><h3>طلبات المناديب (' + apps.length + ')</h3></div>' +
+    (rows ? '<table><thead><tr><th>المندوب</th><th>المركبة</th><th>المقبول من المطلوب</th><th>الحالة</th><th>توصيلات</th><th>الأرباح</th><th>التقييم</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش طلبات مناديب</div>') + '</div>' +
+    requirementsPanel();
+}
+
+function offerField(id, label, inner) {
+  return '<div class="field"><label>' + label + '</label>' + inner.replace('__ID__', id) + '</div>';
+}
+
+function viewOffers() {
+  const o = cache.offers || [];
+  const rows = o.map(x => '<tr>' +
+    '<td><b>' + esc(x.title) + '</b>' + (x.description ? '<div style="color:#747D78;font-size:12px;max-width:280px">' + esc(x.description) + '</div>' : '') + '</td>' +
+    '<td>' + (x.reward_type === 'percent' ? Number(x.reward_value) + '% عمولة' : money(x.reward_value)) + '</td>' +
+    '<td>' + x.criteria_trips + ' مشوار' + (x.criteria_area ? '<div style="color:#747D78;font-size:12px">' + esc(x.criteria_area) + '</div>' : '') + '</td>' +
+    '<td>' + dt(x.starts_at) + '<div style="color:#747D78;font-size:12px">لحد ' + dt(x.ends_at) + '</div></td>' +
+    '<td>' + (x.audience === 'courier' ? 'مندوب محدد' : 'كل المناديب') + '</td>' +
+    '<td>' + (x.active ? '<span class="pill p-ok">شغال</span>' : '<span class="pill p-pend">موقوف</span>') + '</td>' +
+    '<td class="actions"><button class="mini" data-oedit="' + x.id + '">تعديل</button>' +
+    '<button class="mini ' + (x.active ? 'bad' : 'ok') + '" data-otoggle="' + x.id + '" data-cur="' + (x.active ? '1' : '0') + '">' + (x.active ? 'إيقاف' : 'تشغيل') + '</button></td>' +
+    '</tr>').join('');
+
+  const e = editingOffer ? (o.find(x => x.id === editingOffer) || {}) : {};
+  const local = (v) => {
+    if (!v) return '';
+    const d = new Date(v);
+    const pad = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  };
+  const courierOpts = (cache.courierApps || []).map(c => '<option value="' + c.user_id + '"' + (e.courier_id === c.user_id ? ' selected' : '') + '>' + esc(c.full_name || c.phone) + '</option>').join('');
+  const aud = e.audience || 'all';
+
+  const form = '<div class="panel"><div class="panel-head"><h3>' + (editingOffer ? 'تعديل عرض' : 'عرض جديد') + '</h3>' +
+    (editingOffer ? '<button class="mini" id="oCancel">إلغاء التعديل</button>' : '') + '</div>' +
+    '<div style="padding:16px;display:grid;grid-template-columns:1fr;gap:6px">' +
+      offerField('oTitle', 'عنوان العرض', '<input id="__ID__" value="' + esc(e.title || '') + '" placeholder="مثال: 5 مشاوير الصبح" />') +
+      offerField('oTrips', 'عدد المشاوير المطلوبة', '<input id="__ID__" type="number" min="1" value="' + (e.criteria_trips || 5) + '" />') +
+      offerField('oDesc', 'تفاصيل العرض وشروطه', '<input id="__ID__" value="' + esc(e.description || '') + '" placeholder="مثال: عمولة 0% خلال فترة العرض" />') +
+      offerField('oArea', 'المنطقة (اختياري)', '<input id="__ID__" value="' + esc(e.criteria_area || '') + '" placeholder="مثال: أسيوط — وسط البلد" />') +
+      '<div class="field"><label>نوع المكافأة</label><select id="oRType" style="width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;background:#fafcfb">' +
+        '<option value="fixed"' + ((e.reward_type || 'fixed') === 'fixed' ? ' selected' : '') + '>مبلغ ثابت (جنيه)</option>' +
+        '<option value="percent"' + (e.reward_type === 'percent' ? ' selected' : '') + '>نسبة عمولة (%)</option></select></div>' +
+      offerField('oValue', 'قيمة المكافأة', '<input id="__ID__" type="number" step="0.01" min="0" value="' + (e.reward_value != null ? e.reward_value : 40) + '" />') +
+      offerField('oStart', 'تاريخ البداية', '<input id="__ID__" type="datetime-local" value="' + local(e.starts_at || new Date().toISOString()) + '" />') +
+      offerField('oEnd', 'تاريخ النهاية', '<input id="__ID__" type="datetime-local" value="' + local(e.ends_at) + '" />') +
+      '<div class="field"><label>مين يشوف العرض</label><select id="oAudience" style="width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;background:#fafcfb">' +
+        '<option value="all"' + (aud === 'all' ? ' selected' : '') + '>كل المناديب</option>' +
+        '<option value="courier"' + (aud === 'courier' ? ' selected' : '') + '>مندوب واحد</option></select></div>' +
+      '<div class="field"><label>المندوب (لو اخترت مندوب واحد)</label><select id="oCourier" style="width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;background:#fafcfb">' +
+        '<option value="">— اختياري —</option>' + courierOpts + '</select></div>' +
+      '<div class="field"><label>حالة العرض</label><label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)">' +
+        '<input type="checkbox" id="oActive"' + (e.active === false ? '' : ' checked') + ' style="width:18px;height:18px;accent-color:#05342C" /> شغال</label></div>' +
+    '</div>' +
+    '<div style="padding:0 16px 18px"><button class="btn" id="oSave">' + (editingOffer ? 'حفظ التعديل' : 'إنشاء العرض') + '</button></div></div>';
+
+  return '<div class="panel"><div class="panel-head"><h3>العروض (' + o.length + ')</h3></div>' +
+    (rows ? '<table><thead><tr><th>العرض</th><th>المكافأة</th><th>الشرط</th><th>الفترة</th><th>الجمهور</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش عروض لسه — اعمل أول عرض من تحت</div>') + '</div>' + form;
+}
+
+function viewProducts() {
+  const rows = cache.products.map(p => '<tr>' +
+    '<td>' + esc(p.name) + '</td>' +
+    '<td>' + esc(p.merchant_profiles?.business_name || '—') + '</td>' +
+    '<td>' + money(p.price) + '</td>' +
+    '<td>' + (p.stock || 0) + '</td>' +
+    '<td>' + (p.is_available ? '<span class="pill p-ok">متاح</span>' : '<span class="pill p-pend">متوقف</span>') + '</td>' +
+    '<td class="actions"><button class="mini" data-togglep="' + p.id + '" data-av="' + (p.is_available ? '1' : '0') + '">' + (p.is_available ? 'إيقاف' : 'تفعيل') + '</button></td>' +
+    '</tr>').join('');
+  return '<div class="panel"><div class="panel-head"><h3>المنتجات (' + cache.products.length + ')</h3></div>' +
+    (rows ? '<table><thead><tr><th>المنتج</th><th>المتجر</th><th>السعر</th><th>المخزون</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش منتجات — تتضاف من حساب التاجر</div>') + '</div>';
+}
+
+function viewUsers() {
+  const roleAr = { customer:'عميل', courier:'مندوب', merchant:'تاجر', admin:'إدارة' };
+  const wmap = {};
+  (cache.wallets || []).forEach(w => { wmap[w.user_id] = Number(w.balance || 0); });
+  const pmap = {};
+  (cache.points || []).forEach(p => { pmap[p.user_id] = (pmap[p.user_id] || 0) + Number(p.points || 0); });
+  const q = (usersFilter || '').trim();
+  const list = (cache.users || []).filter(u => !q || (u.full_name || '').includes(q) || (u.phone || '').includes(q));
+  const rows = list.map(u => '<tr>' +
+    '<td>' + esc(u.full_name || '—') + '</td><td dir="ltr">' + esc(u.phone) + '</td>' +
+    '<td>' + (roleAr[u.role] || u.role) + '</td>' +
+    '<td>' + money(wmap[u.id] || 0) + '</td>' +
+    '<td>' + (pmap[u.id] || 0) + ' نقطة</td>' +
+    '<td>' + (u.is_blocked ? '<span class="pill p-cancel">موقوف</span>' : '<span class="pill p-ok">نشط</span>') + '</td>' +
+    '<td>' + dt(u.created_at) + '</td>' +
+    '<td class="actions">' +
+      (u.role !== 'admin' ? '<button class="mini ' + (u.is_blocked ? 'ok' : 'bad') + '" data-block="' + u.id + '" data-cur="' + (u.is_blocked ? '1' : '0') + '">' + (u.is_blocked ? 'تفعيل' : 'إيقاف') + '</button>' : '') +
+      '<button class="mini" data-usend="' + u.id + '">إشعار</button>' +
+    '</td>' +
+    '</tr>').join('');
+  return '<div class="panel"><div class="panel-head"><h3>المستخدمين (' + list.length + ')</h3>' +
+    '<div class="filters"><input id="uSearch" placeholder="دوّر بالاسم أو الرقم" value="' + esc(q) + '" style="padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:13px" /></div></div>' +
+    (rows ? '<table><thead><tr><th>الاسم</th><th>الموبايل</th><th>الدور</th><th>المحفظة</th><th>النقاط</th><th>الحالة</th><th>التسجيل</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش مستخدمين مطابقين</div>') + '</div>';
+}
+
+function viewCoupons() {
+  const rows = cache.coupons.map(c => '<tr>' +
+    '<td><b>' + esc(c.code) + '</b><div style="color:#747D78;font-size:12px">' + esc(c.title || '') + '</div></td>' +
+    '<td>' + (c.kind === 'percent' ? c.value + '٪' : c.kind === 'fixed' ? money(c.value) : 'توصيل مجاني') + '</td>' +
+    '<td>' + money(c.min_order) + '</td>' +
+    '<td>' + c.used_count + ' / ' + (c.usage_limit || '∞') + '</td>' +
+    '<td>' + (c.is_active ? '<span class="pill p-ok">شغال</span>' : '<span class="pill p-pend">متوقف</span>') + '</td>' +
+    '<td class="actions"><button class="mini ' + (c.is_active ? 'bad' : 'ok') + '" data-coupon="' + c.id + '" data-cur="' + (c.is_active ? '1' : '0') + '">' + (c.is_active ? 'إيقاف' : 'تفعيل') + '</button></td>' +
+    '</tr>').join('');
+  return '<div class="panel"><div class="panel-head"><h3>الكوبونات (' + cache.coupons.length + ')</h3></div>' +
+    (rows ? '<table><thead><tr><th>الكود</th><th>الخصم</th><th>أقل طلب</th><th>الاستخدام</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش كوبونات</div>') +
+    '</div>' +
+    '<div class="panel"><div class="panel-head"><h3>كوبون جديد</h3></div><div style="padding:16px 18px">' +
+    '<div class="grid2"><div class="field"><label>الكود</label><input id="cCode" placeholder="FERRO20"></div>' +
+    '<div class="field"><label>النوع</label><select id="cKind"><option value="percent">نسبة ٪</option><option value="fixed">مبلغ ثابت</option><option value="free_delivery">توصيل مجاني</option></select></div>' +
+    '<div class="field"><label>القيمة</label><input id="cValue" type="number" value="10"></div>' +
+    '<div class="field"><label>أقل مبلغ للطلب</label><input id="cMin" type="number" value="50"></div></div>' +
+    '<button class="btn btn-bright" id="cAdd" style="max-width:220px">إضافة الكوبون</button></div></div>';
+}
+
+
+function viewSettings() {
+  const p = cache.settings.pricing || {};
+  const st = cache.settings.store || {};
+  const s = st;
+
+  const areas = (cache.areas || []).map(a =>
+    '<tr><td><b>' + esc(a.name) + '</b></td><td>' + esc(a.governorate || '') + '</td>' +
+    '<td>' + (a.radius_km ? Number(a.radius_km).toFixed(1) + ' كم' : '<span style="color:#B7791F">غير محدد</span>') + '</td>' +
+    '<td>' + (a.active ? '<span class="pill p-ok">مفعّلة</span>' : '<span class="pill p-pend">مقفولة</span>') + '</td>' +
+    '<td class="actions"><button class="mini ' + (a.active ? 'bad' : 'ok') + '" data-areatoggle="' + a.id + '" data-cur="' + (a.active ? '1' : '0') + '">' + (a.active ? 'إيقاف' : 'تفعيل') + '</button></td></tr>').join('');
+
+  const areasPanel = '<div class="panel"><div class="panel-head"><h3>مناطق الخدمة (' + (cache.areas || []).length + ')</h3></div>' +
+    (areas ? '<table><thead><tr><th>المنطقة</th><th>المحافظة</th><th>النطاق</th><th>الحالة</th><th></th></tr></thead><tbody>' + areas + '</tbody></table>' : '<div class="empty">مفيش مناطق</div>') +
+    '<div style="padding:16px" class="grid2">' +
+      '<div class="field"><label>اسم المنطقة</label><input id="aName" placeholder="مثال: الخصوص" /></div>' +
+      '<div class="field"><label>المحافظة</label><input id="aGov" placeholder="القليوبية" /></div>' +
+      '<div class="field"><label>النطاق (كم)</label><input id="aRadius" type="number" value="5" /></div>' +
+      '<div class="field"><label>المركز (lat,lng)</label><input id="aCenter" placeholder="30.1597,31.3142" /></div>' +
+    '</div>' +
+    '<div style="padding:0 16px 18px"><button class="btn" id="aAdd">إضافة منطقة</button></div></div>';
+
+  return areasPanel + '<div class="panel"><div class="panel-head"><h3>أسعار التوصيل</h3></div><div style="padding:18px">' +
+    '<div class="grid2">' +
+    '<div class="field"><label>سعر الكيلومتر (ج.م)</label><input id="sPerKm" type="number" step="0.5" value="' + (p.per_km ?? 7) + '"></div>' +
+    '<div class="field"><label>رسوم الخدمة (ج.م)</label><input id="sService" type="number" step="0.5" value="' + (p.service_fee ?? 5) + '"></div>' +
+    '<div class="field"><label>نصيب المندوب من التوصيل (٠ إلى ١)</label><input id="sShare" type="number" step="0.05" value="' + (p.courier_share ?? 0.9) + '"></div>' +
+    '<div class="field"><label>أقل قيمة طلب (ج.م)</label><input id="sMin" type="number" step="1" value="' + (p.min_order ?? 25) + '"></div>' +
+    '<div class="field"><label>خط عرض الفرع</label><input id="sLat" type="number" step="0.0001" value="' + (s.lat ?? 27.1837) + '"></div>' +
+    '<div class="field"><label>خط طول الفرع</label><input id="sLng" type="number" step="0.0001" value="' + (s.lng ?? 31.1752) + '"></div>' +
+    '</div>' +
+    '<button class="btn btn-bright" id="sSave" style="max-width:220px">حفظ الإعدادات</button>' +
+    '<p class="hint" style="text-align:right;margin-top:14px">التغيير هنا بيسري على كل الطلبات الجديدة فورًا.</p>' +
+    '</div></div>';
+}
+
+// ==================== الأفعال ====================
+function wire() {
+  const rc = document.getElementById('reloadChats');
+  if (rc) rc.onclick = async () => { await refreshAll(); render(); toast('اتحدث'); };
+  document.querySelectorAll('img.chat-thumb[data-path]').forEach(async (im) => {
+    const path = im.dataset.path;
+    if (!path) return;
+    const { data } = await sb.storage.from('order-invoices').createSignedUrl(path, 3600);
+    if (data && data.signedUrl) im.src = data.signedUrl;
+  });
+
+  const rs = document.getElementById('reloadSupport');
+  if (rs) rs.onclick = async () => { await refreshAll(); render(); toast('اتحدث'); };
+
+  document.querySelectorAll('[data-sup]').forEach(b => b.onclick = async () => {
+    const uid = b.dataset.sup;
+    const { data, error } = await sb.rpc('admin_support_messages', { p_user: uid });
+    if (error) return toast(error.message);
+    const msgs = data || [];
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:99';
+    const lines = msgs.map(m => '<div style="margin:6px 0;text-align:' + (m.author === 'owner' ? 'left' : 'right') + '">' +
+      '<span style="display:inline-block;padding:8px 12px;border-radius:12px;background:' + (m.author === 'owner' ? '#DCEFE5' : '#0E3B2E') + ';color:' + (m.author === 'owner' ? '#10231C' : '#fff') + ';font-size:13px;max-width:320px">' +
+      esc(m.body) + '</span><div style="font-size:11px;color:#747D78;margin-top:2px">' + dt(m.created_at) + '</div></div>').join('');
+    box.innerHTML = '<div style="background:#fff;border-radius:16px;width:min(520px,92vw);max-height:80vh;display:flex;flex-direction:column;overflow:hidden">' +
+      '<div style="padding:14px 16px;border-bottom:1px solid #E6EEE9;display:flex;justify-content:space-between;align-items:center"><b>المحادثة</b><button class="mini" id="supClose">إغلاق</button></div>' +
+      '<div style="padding:12px 16px;overflow:auto;flex:1;background:#F7FAF8">' + (lines || '<div class="empty">مفيش رسايل</div>') + '</div>' +
+      '<div style="padding:12px 16px;border-top:1px solid #E6EEE9;display:flex;gap:8px"><input id="supInput" placeholder="اكتب الرد" style="flex:1;padding:10px 12px;border:1px solid #D7E3DC;border-radius:10px;font-family:inherit"><button class="mini ok" id="supSend">إرسال</button></div>' +
+      '</div>';
+    document.body.appendChild(box);
+    box.querySelector('#supClose').onclick = () => box.remove();
+    box.querySelector('#supSend').onclick = async () => {
+      const val = box.querySelector('#supInput').value.trim();
+      if (!val) return;
+      const res = await sb.rpc('admin_reply_support', { p_user: uid, p_body: val });
+      if (res.error) return toast(res.error.message);
+      box.remove();
+      toast('اتبعت للمندوب');
+      await refreshAll(); render();
+    };
+  });
+
+  document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { ordersFilter = b.dataset.filter; render(); });
+
+  document.querySelectorAll('[data-odetail]').forEach(b => b.onclick = async () => {
+    orderDetail = b.dataset.odetail;
+    orderItems = []; orderEvents = [];
+    render();
+    const [it, ev] = await Promise.all([
+      sb.from('order_items').select('*').eq('order_id', orderDetail),
+      sb.from('order_events').select('*').eq('order_id', orderDetail).order('created_at', { ascending: true }),
+    ]);
+    orderItems = it.data || [];
+    orderEvents = ev.data || [];
+    render();
+  });
+  const odc = $('#odetailClose');
+  if (odc) odc.onclick = () => { orderDetail = null; orderItems = []; orderEvents = []; render(); };
+
+  document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+    if (!confirm('تلغي الطلب ده؟')) return;
+    const { error } = await sb.rpc('set_order_status', { p_order_id: b.dataset.cancel, p_status: 'cancelled', p_note: 'ألغته الإدارة' });
+    if (error) return toast('مش قادر ألغي: ' + error.message);
+    toast('اتلغى'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-mapprove]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.rpc('admin_set_merchant_status', { p_merchant: b.dataset.mapprove, p_decision: 'approved' });
+    if (error) return toast(error.message);
+    toast('اتفعّل'); await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-mreject]').forEach(b => b.onclick = async () => {
+    const reason = prompt('سبب رفض المتجر؟');
+    if (reason === null) return;
+    const { error } = await sb.rpc('admin_set_merchant_status', { p_merchant: b.dataset.mreject, p_decision: 'rejected', p_reason: reason });
+    if (error) return toast(error.message);
+    toast('اترفض'); await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-msuspend]').forEach(b => b.onclick = async () => {
+    const reason = prompt('سبب إيقاف المتجر؟');
+    if (reason === null) return;
+    const { error } = await sb.rpc('admin_set_merchant_status', { p_merchant: b.dataset.msuspend, p_decision: 'suspended', p_reason: reason });
+    if (error) return toast(error.message);
+    toast('اتوقف'); await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-btoggle]').forEach(b => b.onclick = async () => {
+    const on = b.dataset.cur === '1';
+    const { error } = await sb.from('banners').update({ is_active: !on }).eq('id', b.dataset.btoggle);
+    if (error) return toast(error.message);
+    await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-bdel]').forEach(b => b.onclick = async () => {
+    if (!confirm('تحذف البانر؟')) return;
+    const { error } = await sb.from('banners').delete().eq('id', b.dataset.bdel);
+    if (error) return toast(error.message);
+    toast('اتحذف'); await refreshAll(); render();
+  });
+  const bAdd = $('#bAdd');
+  if (bAdd) bAdd.onclick = async () => {
+    const title = $('#bTitle').value.trim();
+    if (!title) return toast('اكتب عنوان البانر');
+    const file = ($('#bFile').files || [])[0];
+    if (!file) return toast('اختار صورة البانر');
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = 'banners/' + Date.now() + '.' + ext;
+    const up = await sb.storage.from('order-invoices').upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' });
+    if (up.error) return toast('مش قادر أرفع الصورة: ' + up.error.message);
+    const signed = await sb.storage.from('order-invoices').createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
+    const imageUrl = (signed.data && signed.data.signedUrl) ? signed.data.signedUrl.split('?')[0] : path;
+    const { error } = await sb.from('banners').insert({
+      title, subtitle: $('#bSub').value.trim(), image_url: imageUrl,
+      sort: Number($('#bSort').value || 0), is_active: true,
+    });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('اتضاف'); await refreshAll(); render();
+  };
+
+  document.querySelectorAll('[data-capprove]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.from('courier_profiles').update({ status: 'approved' }).eq('user_id', b.dataset.capprove);
+    if (error) return toast(error.message);
+    toast('اتقبل'); await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-creject]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.from('courier_profiles').update({ status: 'rejected' }).eq('user_id', b.dataset.creject);
+    if (error) return toast(error.message);
+    toast('اترفض'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-review]').forEach(b => b.onclick = () => { reviewCourier = b.dataset.review; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  const reviewCloseBtn = $('#reviewClose');
+  if (reviewCloseBtn) reviewCloseBtn.onclick = () => { reviewCourier = null; render(); };
+
+  document.querySelectorAll('[data-cblock]').forEach(b => b.onclick = async () => {
+    const blocked = b.dataset.cur === '1';
+    const { error } = await sb.from('profiles').update({ is_blocked: !blocked }).eq('id', b.dataset.cblock);
+    if (error) return toast(error.message);
+    toast(blocked ? 'اتفعّل' : 'اتوقف'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-dok]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.rpc('admin_review_document', { p_doc_id: b.dataset.dok, p_decision: 'approved' });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('المستند اتقبل'); await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-dno]').forEach(b => b.onclick = async () => {
+    const reason = prompt('سبب رفض المستند؟');
+    if (reason === null) return;
+    const { error } = await sb.rpc('admin_review_document', { p_doc_id: b.dataset.dno, p_decision: 'rejected', p_reason: reason });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('المستند اترفض'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-appok]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.rpc('admin_set_application_status', { p_courier: b.dataset.appok, p_decision: 'approved' });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('الطلب اتقبل'); await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-appno]').forEach(b => b.onclick = async () => {
+    const reason = prompt('سبب رفض الطلب كله؟');
+    if (reason === null) return;
+    const { error } = await sb.rpc('admin_set_application_status', { p_courier: b.dataset.appno, p_decision: 'rejected', p_reason: reason });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('الطلب اترفض'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-apppend]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.rpc('admin_set_application_status', { p_courier: b.dataset.apppend, p_decision: 'pending' });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('رجع للمراجعة'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-ntype]').forEach(cb => cb.onchange = async () => {
+    const { error } = await sb.rpc('admin_set_notification_type', { p_key: cb.dataset.ntype, p_enabled: cb.checked });
+    if (error) { cb.checked = !cb.checked; return toast('مش قادر: ' + error.message); }
+    toast(cb.checked ? 'النوع اتفعّل' : 'النوع اتوقف'); await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-channel]').forEach(cb => cb.onchange = async () => {
+    const { error } = await sb.rpc('admin_set_channel', { p_key: cb.dataset.channel, p_enabled: cb.checked });
+    if (error) { cb.checked = !cb.checked; return toast('مش قادر: ' + error.message); }
+    toast(cb.checked ? 'القناة اتفعّلت' : 'القناة اتقفلت'); await refreshAll(); render();
+  });
+
+  const nSend = $('#nSend');
+  if (nSend) nSend.onclick = async () => {
+    const title = $('#nTitle').value.trim();
+    const body = $('#nBody').value.trim();
+    if (!title || !body) return toast('اكتب العنوان والرسالة');
+    const who = $('#nUser').value || null;
+    if (who === null && !confirm('هتبعت لكل المستخدمين. متأكد؟')) return;
+    const { data, error } = await sb.rpc('admin_send_notification', { p_user: who, p_title: title, p_body: body });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('اتبعث لـ ' + ((data && data.count) || 0) + ' مستخدم');
+    $('#nTitle').value = ''; $('#nBody').value = '';
+    await refreshAll(); render();
+  };
+
+  document.querySelectorAll('[data-vreq]').forEach(cb => cb.onchange = async () => {
+    const parts = cb.dataset.vreq.split('|');
+    const { error } = await sb.rpc('admin_set_vehicle_requirement', { p_vehicle: parts[0], p_doc_type: parts[1], p_required: cb.checked });
+    if (error) { cb.checked = !cb.checked; return toast('مش قادر: ' + error.message); }
+    toast('اتحفظ'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-oedit]').forEach(b => b.onclick = () => { editingOffer = b.dataset.oedit; render(); });
+  const oCancel = $('#oCancel');
+  if (oCancel) oCancel.onclick = () => { editingOffer = null; render(); };
+  document.querySelectorAll('[data-otoggle]').forEach(b => b.onclick = async () => {
+    const on = b.dataset.cur === '1';
+    const { error } = await sb.from('courier_offers').update({ active: !on }).eq('id', b.dataset.otoggle);
+    if (error) return toast(error.message);
+    toast(!on ? 'العرض شغال' : 'العرض اتوقف'); await refreshAll(); render();
+  });
+  const oSave = $('#oSave');
+  if (oSave) oSave.onclick = async () => {
+    const title = $('#oTitle').value.trim();
+    if (!title) return toast('اكتب عنوان العرض');
+    const payload = {
+      title: title,
+      description: $('#oDesc').value.trim(),
+      reward_type: $('#oRType').value,
+      reward_value: Number($('#oValue').value || 0),
+      criteria_trips: Math.max(1, Number($('#oTrips').value || 1)),
+      criteria_area: $('#oArea').value.trim() || null,
+      starts_at: $('#oStart').value ? new Date($('#oStart').value).toISOString() : new Date().toISOString(),
+      ends_at: $('#oEnd').value ? new Date($('#oEnd').value).toISOString() : null,
+      active: $('#oActive').checked,
+      audience: $('#oAudience').value,
+      courier_id: $('#oAudience').value === 'courier' ? ($('#oCourier').value || null) : null,
+    };
+    const q = editingOffer
+      ? sb.from('courier_offers').update(payload).eq('id', editingOffer)
+      : sb.from('courier_offers').insert(payload);
+    const { error } = await q;
+    if (error) return toast('مش قادر أحفظ: ' + error.message);
+    toast(editingOffer ? 'العرض اتعدل' : 'العرض اتعمل');
+    editingOffer = null; await refreshAll(); render();
+  };
+
+  document.querySelectorAll('[data-docimg]').forEach(img => {
+    const path = img.dataset.docimg;
+    if (!path) return;
+    const bucket = img.dataset.docbucket || 'courier-docs';
+    cache.docUrls = cache.docUrls || {};
+    if (cache.docUrls[bucket + '/' + path]) { img.src = cache.docUrls[bucket + '/' + path]; return; }
+    sb.storage.from(bucket).createSignedUrl(path, 3600).then(({ data }) => {
+      if (data && data.signedUrl) { cache.docUrls[bucket + '/' + path] = data.signedUrl; img.src = data.signedUrl; }
+      else { img.alt = 'الصورة مش متاحة'; }
+    });
+  });
+
+  document.querySelectorAll('[data-togglep]').forEach(b => b.onclick = async () => {
+    const on = b.dataset.av === '1';
+    const { error } = await sb.from('products').update({ is_available: !on }).eq('id', b.dataset.togglep);
+    if (error) return toast(error.message);
+    await refreshAll(); render();
+  });
+
+  const uSearch = $('#uSearch');
+  if (uSearch) {
+    uSearch.oninput = () => { usersFilter = uSearch.value; render(); setTimeout(() => { const el = $('#uSearch'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); };
+  }
+  document.querySelectorAll('[data-usend]').forEach(b => b.onclick = async () => {
+    const title = prompt('عنوان الإشعار؟');
+    if (!title) return;
+    const body = prompt('نص الإشعار؟');
+    if (!body) return;
+    const { error } = await sb.rpc('admin_send_notification', { p_user: b.dataset.usend, p_title: title, p_body: body });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('اتبعث'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-block]').forEach(b => b.onclick = async () => {
+    const blocked = b.dataset.cur === '1';
+    const { error } = await sb.from('profiles').update({ is_blocked: !blocked }).eq('id', b.dataset.block);
+    if (error) return toast(error.message);
+    toast(blocked ? 'اتفعّل' : 'اتوقف'); await refreshAll(); render();
+  });
+
+  document.querySelectorAll('[data-coupon]').forEach(b => b.onclick = async () => {
+    const on = b.dataset.cur === '1';
+    const { error } = await sb.from('coupons').update({ is_active: !on }).eq('id', b.dataset.coupon);
+    if (error) return toast(error.message);
+    await refreshAll(); render();
+  });
+
+  const addBtn = $('#cAdd');
+  if (addBtn) addBtn.onclick = async () => {
+    const code = $('#cCode').value.trim().toUpperCase();
+    if (!code) return toast('اكتب الكود');
+    const { error } = await sb.from('coupons').insert({
+      code, kind: $('#cKind').value, value: Number($('#cValue').value || 0),
+      min_order: Number($('#cMin').value || 0), title: code, per_user_limit: 1
+    });
+    if (error) return toast(error.message);
+    toast('اتضاف'); await refreshAll(); render();
+  };
+
+  document.querySelectorAll('[data-wdel]').forEach(b => b.onclick = async () => {
+    const w = Object.assign({}, cache.settings.wheel || {});
+    const prizes = (w.prizes || []).slice();
+    prizes.splice(Number(b.dataset.wdel), 1);
+    w.prizes = prizes;
+    const { error } = await sb.from('app_settings').update({ value: w }).eq('key', 'wheel');
+    if (error) return toast(error.message);
+    toast('اتحذفت'); await refreshAll(); render();
+  });
+  const wSave = $('#wSave');
+  if (wSave) wSave.onclick = async () => {
+    const w = Object.assign({}, cache.settings.wheel || {});
+    const prizes = (w.prizes || []).map((p, i) => {
+      const el = document.querySelector('[data-wweight="' + i + '"]');
+      return Object.assign({}, p, { weight: el ? Number(el.value || 0) : Number(p.weight || 0) });
+    });
+    w.prizes = prizes;
+    if ($('#wCool')) w.cooldown_hours = Number($('#wCool').value || 24);
+    const { error } = await sb.from('app_settings').update({ value: w }).eq('key', 'wheel');
+    if (error) return toast(error.message);
+    toast('اتحفظ'); await refreshAll(); render();
+  };
+  const wAdd = $('#wAdd');
+  if (wAdd) wAdd.onclick = async () => {
+    const label = $('#wLabel').value.trim();
+    if (!label) return toast('اكتب اسم الجايزة');
+    const w = Object.assign({}, cache.settings.wheel || {});
+    w.prizes = (w.prizes || []).concat([{ kind: $('#wKind').value, label: label, value: Number($('#wValue').value || 0), weight: Number($('#wWeight').value || 0) }]);
+    const { error } = await sb.from('app_settings').update({ value: w }).eq('key', 'wheel');
+    if (error) return toast(error.message);
+    toast('اتضافت'); await refreshAll(); render();
+  };
+  const rSave = $('#rSave');
+  if (rSave) rSave.onclick = async () => {
+    const val = { reward_amount: Number($('#rAmount').value || 0), cycle_size: Math.max(1, Number($('#rCycle').value || 3)) };
+    const { error } = await sb.from('app_settings').upsert({ key: 'referral', value: val });
+    if (error) return toast(error.message);
+    toast('اتحفظ'); await refreshAll(); render();
+  };
+  document.querySelectorAll('[data-areatoggle]').forEach(b => b.onclick = async () => {
+    const on = b.dataset.cur === '1';
+    const { error } = await sb.from('service_areas').update({ active: !on }).eq('id', b.dataset.areatoggle);
+    if (error) return toast(error.message);
+    await refreshAll(); render();
+  });
+  const aAdd = $('#aAdd');
+  if (aAdd) aAdd.onclick = async () => {
+    const name = $('#aName').value.trim();
+    if (!name) return toast('اكتب اسم المنطقة');
+    const c = ($('#aCenter').value || '').split(',').map(x => Number(x.trim()));
+    const { error } = await sb.from('service_areas').insert({
+      name, governorate: $('#aGov').value.trim(), radius_km: Number($('#aRadius').value || 5),
+      center_lat: c[0] || null, center_lng: c[1] || null, active: true, kind: 'radius',
+    });
+    if (error) return toast('مش قادر: ' + error.message);
+    toast('اتضافت'); await refreshAll(); render();
+  };
+
+  const saveBtn = $('#sSave');
+  if (saveBtn) saveBtn.onclick = async () => {
+    const pricing = {
+      per_km: Number($('#sPerKm').value), service_fee: Number($('#sService').value),
+      courier_share: Number($('#sShare').value), min_order: Number($('#sMin').value),
+      free_delivery_over: 0,
+      cancel_fee: Number($('#sCancel') ? $('#sCancel').value : 0),
+    };
+    const store = { lat: Number($('#sLat').value), lng: Number($('#sLng').value), address: (cache.settings.store || {}).address || 'شارع الجمهورية، أسيوط' };
+    const [a, b] = await Promise.all([
+      sb.from('app_settings').update({ value: pricing }).eq('key', 'pricing'),
+      sb.from('app_settings').update({ value: store }).eq('key', 'store'),
+    ]);
+    if (a.error || b.error) return toast((a.error || b.error).message);
+    toast('اتحفظ'); await refreshAll(); render();
+  };
+}
+
+// ==================== البدء ====================
+(async () => {
+  if (!SUPA_URL || !SUPA_KEY) {
+    showErr('إعدادات المشروع ناقصة. اتأكد إن الملف متبني بمفاتيح المشروع.');
+    return;
+  }
+  sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  const got = await sb.auth.getSession();
+  session = got && got.data ? got.data.session : null;
+  if (session) await boot();
+})();
+</script>
+</body>
+</html>

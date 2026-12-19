@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script>window.FERRO_BUILD="20261219155154";</script>
+<script>(function(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){if(v&&v.build&&v.build!==window.FERRO_BUILD){location.replace("index.html?v="+v.build);}}).catch(function(){});}catch(e){}})();</script>
+
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/ferro-web/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!--
+    Uncomment the tag below to lay the app out underneath the parts of the
+    screen that the device obstructs, such as a display cutout, the rounded
+    corners of the screen, or a home indicator.
+
+    Without it, the browser keeps the app clear of them, and `SafeArea` and
+    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
+    screen, and it is up to the app to keep its own content out of the way,
+    which is what `SafeArea` is for.
+  -->
+  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="ferro">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>ferro</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap_20261219155154.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script>window.flutterConfiguration={canvasKitBaseUrl:"/canvaskit/"};</script>
+<script src="flutter_bootstrap_20261219155154.js" async></script>
+<script>
+/* إشعارات فيرو: تسجيل الجهاز عبر Web Push القياسي (بدون Firebase) */
+(function(){
+  var VAPID_PUBLIC = "BIr-NXjqxXMrU01fJvaQtJG77MFWyUDh2JWCJ6hYNZD0hzv88vNE8sgUkv5cOAP1CLo0luXXLumDq1AXS_ufEo0";
+  var SB = "https://wessnukjnxszcpnuwzly.supabase.co";
+  var SBKEY = "sb_publishable_MhLsHGf0oKI18UiPleAM9A_4FNUPxvH";
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  function b64ToBytes(b64){
+    var pad = '='.repeat((4 - b64.length % 4) % 4);
+    var s = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(s); var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function session(){
+    try {
+      var k = Object.keys(localStorage).filter(function(x){ return x.indexOf('-auth-token') > 0; })[0];
+      if (!k) return null;
+      return JSON.parse(localStorage.getItem(k));
+    } catch(e) { return null; }
+  }
+  var busy = false;
+  async function sync(){
+    if (busy) return;
+    var s = session();
+    if (!s || !s.access_token || !s.user || !s.user.id) return;
+    if (Notification.permission === 'denied') return;
+    busy = true;
+    try {
+      // المسار نسبي لمسار التطبيق (ferro-web/) مش لجذر الدومين
+      var swUrl = new URL('push-sw.js', document.baseURI).href;
+      var reg = await navigator.serviceWorker.register(swUrl);
+      await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        if (Notification.permission !== 'granted') { busy = false; return; }
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC) });
+      }
+      var j = sub.toJSON();
+      var key = (j.keys && j.keys.p256dh) || '';
+      var auth = (j.keys && j.keys.auth) || '';
+      if (localStorage.getItem('ferro_push_endpoint') === j.endpoint && localStorage.getItem('ferro_push_user') === s.user.id) { busy = false; return; }
+      await fetch(SB + '/rest/v1/device_tokens?on_conflict=token', {
+        method: 'POST',
+        headers: { 'apikey': SBKEY, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ user_id: s.user.id, token: j.endpoint, p256dh: key, auth: auth, platform: 'web', updated_at: new Date().toISOString() })
+      });
+      localStorage.setItem('ferro_push_endpoint', j.endpoint);
+      localStorage.setItem('ferro_push_user', s.user.id);
+    } catch(e) {}
+    busy = false;
+  }
+  /* كروم مش بيسمح بطلب إذن الإشعارات غير جوه لمسة من المستخدم، وأول ما الصفحة
+     بتفتح مفيش لمسة. فبنطلب الإذن أول ما يدوس في أي حتة، قبل أي شغل ممكن يطول
+     ويضيّع اللمسة (تسجيل الـservice worker مثلاً). */
+  var asked = false;
+  function askPermission(){
+    try {
+      if (asked) return;
+      if (Notification.permission === 'default') { asked = true; Notification.requestPermission(); }
+    } catch(e) {}
+  }
+  window.addEventListener('pointerdown', askPermission, { passive: true });
+  window.addEventListener('keydown', askPermission);
+  document.addEventListener('click', function(){ askPermission(); setTimeout(sync, 600); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) sync(); });
+  setInterval(sync, 15000);
+  if (Notification.permission === 'granted') sync();
+})();
+</script>
+
+<div id="ferro-boot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#444;font-size:16px;z-index:9999">جاري التحميل…</div>
+<script>
+(function(){
+  var box=document.getElementById('ferro-boot');
+  function show(m){ if(!box) return; box.style.cssText='position:fixed;inset:0;padding:14px;background:#fff;color:#b00020;font:12px/1.5 monospace;white-space:pre-wrap;z-index:99999;overflow:auto'; box.textContent='boot error:\n'+m; }
+  window.addEventListener('error', function(e){ show((e.message||'')+' @ '+(e.filename||'')+':'+(e.lineno||'')+'\n'+((e.error&&e.error.stack)||'')); });
+  window.addEventListener('unhandledrejection', function(e){ show('rejection: '+String(e.reason&&(e.reason.stack||e.reason.message||e.reason))); });
+  setTimeout(function(){
+    if (document.querySelector('flutter-view')) return;
+    if (new URLSearchParams(location.search).has('r')) {
+      if (box) box.textContent = 'الصفحة مش عايزة تفتح. اقفل التاب وافتح اللينك تاني.';
+      return;
+    }
+    location.replace(location.pathname + '?r=1');
+  }, 25000);
+  setTimeout(function(){ if(box&&!document.querySelector('flutter-view')) box.textContent='التطبيق لسه بيحمّل… لو فضل كده جرّب تحديث الصفحة'; }, 20000);
+  var t=setInterval(function(){ if(document.querySelector('flutter-view')){ clearInterval(t); if(box) box.remove(); } }, 300);
+})();
+</script>
+</body>
+</html>
