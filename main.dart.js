@@ -62164,7 +62164,7 @@ n=A.Z(f,A.a1(A.b([m,B.ae,l,B.b6,A.W(A.b([k,B.U,A.ad(A.v(j,f,f,f,A.bA(f,f,B.i.cj(
 h=g.d
 m=A.be(h==null?f:J.U(h,"earned"))
 if(m==null)m=f
-m=A.v("\u0643\u0633\u0628\u062a "+A.bi(m==null?0:m)+" \u062c.\u0645",f,f,f,B.c4,f,f,f)
+m=A.v("\u0643\u0633\u0628\u062a "+A.bi(m==null?0:m),f,f,f,B.c4,f,f,f)
 l=g.d
 l=A.be(l==null?f:J.U(l,"rewarded"))
 l=l==null?f:B.e.cr(l)
