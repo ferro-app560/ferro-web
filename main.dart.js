@@ -65350,7 +65350,7 @@ A.aq2.prototype={
 $1(a){return A.bHm(t.P.a(a))},
 $S:68}
 A.aq3.prototype={
-$1(a){var s,r,q,p,o
+$1(a){var s,r,q,p,o,n
 t.P.a(a)
 s=J.ah(a)
 r=A.av(s.h(a,"title"))
@@ -65362,9 +65362,9 @@ p=A.av(s.h(a,"at"))
 p=A.i2(p==null?"":p)
 if(p==null)p=A.dc()
 o=A.ev(s.h(a,"income"))
-s=A.av(s.h(a,"kind"))
-if(s==null)s=""
-return new A.f6(r,q,p,o!==!1,s,null)},
+n=A.av(s.h(a,"kind"))
+if(n==null)n=""
+return new A.f6(r,q,p,o!==!1,n,A.av(s.h(a,"referenceId")))},
 $S:283}
 A.aq4.prototype={
 $1(a){return A.bsv(t.P.a(a))},
@@ -67149,9 +67149,8 @@ if(g)s=B.tt
 else s=f?B.mZ:B.a7X
 r=b.d
 q=r?B.an:B.f8
-if(b.e==="bonus"){p=b.f
-o=(p==null?"":p).length!==0}else o=!1
-p=A.U(15)
+p=b.e==="bonus"||B.d.n(h,"\u0628\u0648\u0646\u0635")
+o=A.U(15)
 n=A.cb(B.dR,B.u,1)
 m=r?B.qm:B.xJ
 l=A.U(11)
@@ -67161,9 +67160,9 @@ k=t.p
 m=A.ad(A.a0(A.b([A.v(h,i,i,i,B.vY,i,i,i),B.aW,A.v(""+A.bM(m)+"/"+A.bb(m)+" \xb7 "+A.pa(m),i,i,i,B.p8,i,i,i)],k),B.v,B.f,B.h),1)
 h=r?"+":"-"
 h=A.b([l,B.a6,m,A.HN(A.v(h+A.zZ(Math.abs(b.b))+" \u062c.\u0645",i,i,i,A.bv(i,i,q,i,i,i,i,i,i,i,i,13.5,i,i,B.z,i,i,!0,i,i,i,i,i,i,i,i),i,i,i),B.r)],k)
-if(o)B.b.J(h,A.b([B.bq,B.aa3],k))
-j=A.Z(i,A.W(h,B.k,B.f,B.h,0,i),B.l,i,i,new A.a3(B.f7,i,n,p,i,i,B.q),i,i,B.eK,B.rf,i,i,i)
-if(!o)return j
+if(p)B.b.J(h,A.b([B.bq,B.aa3],k))
+j=A.Z(i,A.W(h,B.k,B.f,B.h,0,i),B.l,i,i,new A.a3(B.f7,i,n,o,i,i,B.q),i,i,B.eK,B.rf,i,i,i)
+if(!p)return j
 return A.c9(!1,A.U(15),!0,j,i,!0,i,i,i,i,i,i,i,i,i,i,new A.atI(a,b),i,i,i,i,i,i,i)},
 FU(a,b){return this.aKZ(a,b)},
 aKZ(a,b){var s=0,r=A.r(t.H),q=this,p,o,n
@@ -67188,9 +67187,7 @@ A.atS.prototype={
 $1(a){return this.a.aJF(this.b,a)},
 $S:371}
 A.atI.prototype={
-$0(){var s=this.b.f
-s.toString
-return A.bl9(this.a,s)},
+$0(){return A.bl9(this.a,this.b.f)},
 $S:0}
 A.atP.prototype={
 $1(a){var s=this
