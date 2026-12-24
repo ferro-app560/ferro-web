@@ -1045,6 +1045,7 @@ function viewSettings() {
   const p = cache.settings.pricing || {};
   const st = cache.settings.store || {};
   const s = st;
+  const t = cache.settings.merchant_timeout || { action: 'cancel' };
 
   const areas = (cache.areas || []).map(a =>
     '<tr><td><b>' + esc(a.name) + '</b></td><td>' + esc(a.governorate || '') + '</td>' +
@@ -1073,6 +1074,10 @@ function viewSettings() {
     '<div class="field"><label>أقل قيمة طلب (ج.م)</label><input id="sMin" type="number" step="1" value="' + (p.min_order ?? 25) + '"></div>' +
     '<div class="field"><label>خط عرض الفرع</label><input id="sLat" type="number" step="0.0001" value="' + (s.lat ?? 27.1837) + '"></div>' +
     '<div class="field"><label>خط طول الفرع</label><input id="sLng" type="number" step="0.0001" value="' + (s.lng ?? 31.1752) + '"></div>' +
+    '<div class="field"><label>لو المحل مردش على الطلب في المهلة</label><select id="sTimeout">' +
+      '<option value="cancel"' + ((t.action || 'cancel') === 'cancel' ? ' selected' : '') + '>يتلغي الطلب وفلوس العميل ترجعله</option>' +
+      '<option value="keep"' + (t.action === 'keep' ? ' selected' : '') + '>يفضل مستني المحل</option>' +
+    '</select></div>' +
     '</div>' +
     '<button class="btn btn-bright" id="sSave" style="max-width:220px">حفظ الإعدادات</button>' +
     '<p class="hint" style="text-align:right;margin-top:14px">التغيير هنا بيسري على كل الطلبات الجديدة فورًا.</p>' +
@@ -1470,7 +1475,9 @@ function wire() {
       sb.rpc('admin_set_pricing', { p: pricing }),
       sb.from('app_settings').update({ value: store }).eq('key', 'store'),
     ]);
-    if (a.error || b.error) return toast((a.error || b.error).message);
+    const tOut = { action: ($('#sTimeout') || {}).value || 'cancel' };
+    const c = await sb.from('app_settings').upsert({ key: 'merchant_timeout', value: tOut });
+    if (a.error || b.error || c.error) return toast((a.error || b.error || c.error).message);
     toast('اتحفظ'); await refreshAll(); render();
   };
 }
