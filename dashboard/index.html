@@ -7,6 +7,8 @@
 <title>فيرو — لوحة التحكم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,500,1,0" rel="stylesheet">
+<style>.mi{font-family:'Material Symbols Rounded';font-size:19px;line-height:1;vertical-align:-4px;font-variation-settings:'FILL' 1,'wght' 500;margin-inline-end:8px}</style>
 <style>
   :root{
     --green:#05342C; --logo:#1F5A3F; --mint2:#E7F3EC; --gold:#D5AD62;
@@ -132,23 +134,23 @@
   <aside>
     <div class="logo"><div class="brand-mark">F</div><b>فيرو</b></div>
     <nav id="nav">
-      <a href="#overview" class="active" data-page="overview">📊 نظرة عامة</a>
-      <a href="#orders" data-page="orders">🧾 الطلبات</a>
-      <a href="#chats" data-page="chats">💬 المحادثات</a>
-      <a href="#merchants" data-page="merchants">🏪 المتاجر</a>
-      <a href="#couriers" data-page="couriers">🛵 المناديب</a>
-      <a href="#products" data-page="products">📦 المنتجات</a>
-      <a href="#users" data-page="users">👥 المستخدمين</a>
-      <a href="#offers" data-page="offers">🎁 العروض</a>
-      <a href="#notifications" data-page="notifications">🔔 الإشعارات</a>
-      <a href="#wheel" data-page="wheel">🎡 عجلة الحظ</a>
-      <a href="#referrals" data-page="referrals">🤝 الإحالات</a>
-      <a href="#points" data-page="points">⭐ النقاط والمكافآت</a>
-      <a href="#bonus" data-page="bonus">🛵 بونص المناديب</a>
-      <a href="#campaigns" data-page="campaigns">📅 الحملات الموسمية</a>
-      <a href="#reports" data-page="reports">📈 التقارير</a>
-      <a href="#coupons" data-page="coupons">🎟️ الكوبونات</a>
-      <a href="#settings" data-page="settings">⚙️ إعدادات التوصيل</a>
+      <a href="#overview" data-page="overview"><span class="mi">dashboard</span>نظرة عامة</a>
+      <a href="#orders" data-page="orders"><span class="mi">receipt_long</span>الطلبات</a>
+      <a href="#chats" data-page="chats"><span class="mi">forum</span>المحادثات</a>
+      <a href="#merchants" data-page="merchants"><span class="mi">storefront</span>المتاجر</a>
+      <a href="#couriers" data-page="couriers"><span class="mi">two_wheeler</span>المناديب</a>
+      <a href="#products" data-page="products"><span class="mi">inventory_2</span>المنتجات</a>
+      <a href="#users" data-page="users"><span class="mi">group</span>المستخدمين</a>
+      <a href="#offers" data-page="offers"><span class="mi">redeem</span>العروض</a>
+      <a href="#notifications" data-page="notifications"><span class="mi">notifications</span>الإشعارات</a>
+      <a href="#wheel" data-page="wheel"><span class="mi">casino</span>عجلة الحظ</a>
+      <a href="#referrals" data-page="referrals"><span class="mi">handshake</span>الإحالات</a>
+      <a href="#points" data-page="points"><span class="mi">star</span>النقاط والمكافآت</a>
+      <a href="#bonus" data-page="bonus"><span class="mi">sports_motorsports</span>بونص المناديب</a>
+      <a href="#campaigns" data-page="campaigns"><span class="mi">event</span>الحملات الموسمية</a>
+      <a href="#reports" data-page="reports"><span class="mi">insights</span>التقارير</a>
+      <a href="#coupons" data-page="coupons"><span class="mi">confirmation_number</span>الكوبونات</a>
+      <a href="#settings" data-page="settings"><span class="mi">settings</span>إعدادات التوصيل</a>
     </nav>
     <div class="side-foot">
       <div id="whoAmI"></div>
@@ -184,7 +186,8 @@ let ordersFilter = 'all';
 
 const $ = (s) => document.querySelector(s);
 const money = (n) => (Number(n || 0)).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م';
-const dt = (s) => { if (!s) return '—'; const d = new Date(s); const p = (n) => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '، ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+const dt = (s) => { if (!s) return '—'; const d = new Date(s); const p = (n) => String(n).padStart(2, '0'); return '<span dir="ltr">' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' · ' + p(d.getHours()) + ':' + p(d.getMinutes()) + '</span>'; };
+const ph = (v) => { const d = String(v || '').replace(/\D/g, ''); if (!d) return '—'; const t = d.startsWith('20') ? d.slice(2) : d.replace(/^0/, ''); return '<span dir="ltr">+20' + t + '</span>'; };
 
 function toast(msg) {
   const t = $('#toast');
@@ -259,7 +262,7 @@ async function boot() {
     return;
   }
   me = prof;
-  $('#whoAmI').textContent = me.full_name + ' · ' + me.phone;
+  $('#whoAmI').innerHTML = esc(me.full_name) + ' · ' + ph(me.phone);
   $('#login').classList.add('hide');
   $('#app').classList.remove('hide');
   await refreshAll();
@@ -456,14 +459,14 @@ function personName(id, kind) {
   const pool = kind === 'courier' ? (cache.couriers || []) : kind === 'merchant' ? (cache.merchants || []) : (cache.users || []);
   if (kind === 'courier') {
     const c = pool.find(x => x.user_id === id);
-    return c ? ((c.profiles && c.profiles.full_name) || '') + ' — ' + ((c.profiles && c.profiles.phone) || '') : id.slice(0, 8);
+    return c ? ((c.profiles && c.profiles.full_name) || '') + ' — ' + ph(c.profiles && c.profiles.phone) : id.slice(0, 8);
   }
   if (kind === 'merchant') {
     const m = pool.find(x => x.id === id || x.user_id === id);
     return m ? (m.business_name || '') : id.slice(0, 8);
   }
   const u = pool.find(x => x.id === id);
-  return u ? ((u.full_name || '') + ' — ' + (u.phone || '')) : id.slice(0, 8);
+  return u ? ((u.full_name || '') + ' — ' + ph(u.phone)) : id.slice(0, 8);
 }
 
 function orderDetailPanel() {
@@ -527,7 +530,7 @@ function viewChats() {
   const sup = (cache.support || []).map(t => {
     const un = Number(t.unread || 0);
     return '<tr>' +
-      '<td><b>' + esc(t.name || '—') + '</b><div style="color:#747D78;font-size:12px">' + esc(t.phone || '') + '</div></td>' +
+      '<td><b>' + esc(t.name || '—') + '</b><div style="color:#747D78;font-size:12px">' + ph(t.phone) + '</div></td>' +
       '<td>' + esc(t.last_body || '') + '</td>' +
       '<td>' + dt(t.last_at) + '</td>' +
       '<td>' + (un ? '<span class="pill p-pend">' + un + ' جديد</span>' : '<span class="pill p-ok">مقروء</span>') + '</td>' +
@@ -555,7 +558,7 @@ function viewMerchants() {
     const pend = m.status === 'pending';
     return '<tr>' +
       '<td><b>' + esc(m.business_name) + '</b><div style="color:#747D78;font-size:12px">' + esc(m.category || '') + ' · ' + esc(m.area || '') + '</div></td>' +
-      '<td>' + esc(m.phone || '') + '</td>' +
+      '<td>' + ph(m.phone) + '</td>' +
       '<td>' + (m.doc_url ? '<img data-docimg="' + esc(m.doc_url) + '" data-docbucket="order-invoices" style="width:56px;height:56px;object-fit:cover;border-radius:8px;background:#f2f5f3" />' : '—') + '</td>' +
       '<td>' + docPill(m.status) + (m.rejection_reason ? '<div style="color:#C0392B;font-size:12px">' + esc(m.rejection_reason) + '</div>' : '') + '</td>' +
       '<td>' + (m.reviews_count ? (Number(m.reviews_avg || 0).toFixed(1) + ' ★ (' + m.reviews_count + ')') : '—') + '</td>' +
@@ -608,7 +611,7 @@ function viewNotifications() {
   const users = (cache.users || []).map(u => '<option value="' + u.id + '">' + esc((u.full_name || 'بدون اسم') + ' — ' + (u.phone || '')) + '</option>').join('');
   const logRows = log.map(n => '<tr>' +
     '<td><b>' + esc(n.title) + '</b><div style="color:#747D78;font-size:12px;max-width:320px">' + esc(n.body) + '</div></td>' +
-    '<td>' + esc(n.user || '') + '<div style="color:#747D78;font-size:12px">' + esc(n.phone || '') + '</div></td>' +
+    '<td>' + esc(n.user || '') + '<div style="color:#747D78;font-size:12px">' + ph(n.phone) + '</div></td>' +
     '<td>' + esc(ar(NOTIFKIND_AR, n.kind)) + '</td>' +
     '<td>' + dt(n.created_at) + '</td>' +
     '</tr>').join('');
@@ -633,7 +636,7 @@ function viewNotifications() {
     return '<tr>' +
       '<td>' + (o.channel === 'sms' ? 'SMS' : o.channel === 'whatsapp' ? 'واتساب' : 'التطبيق') + '</td>' +
       '<td><b>' + esc(o.title) + '</b><div style="color:#747D78;font-size:12px;max-width:320px">' + esc(o.body) + '</div></td>' +
-      '<td dir="ltr">' + esc(o.phone || '—') + '</td>' +
+      '<td>' + ph(o.phone) + '</td>' +
       '<td>' + st + '</td>' +
       '<td>' + dt(o.created_at) + '</td>' +
       '</tr>';
@@ -910,7 +913,7 @@ function viewCouriers() {
     const avg = rs.length ? (rs.reduce((a, r) => a + Number(r.rating), 0) / rs.length) : 0;
     const blocked = (cache.users || []).find(u => u.id === c.user_id && u.is_blocked);
     return '<tr>' +
-      '<td><b>' + esc(c.full_name || '—') + '</b><div style="color:#747D78;font-size:12px">' + esc(c.phone || '') + '</div></td>' +
+      '<td><b>' + esc(c.full_name || '—') + '</b><div style="color:#747D78;font-size:12px">' + ph(c.phone) + '</div></td>' +
       '<td>' + esc(VEH_LABEL[c.vehicle_type] || c.vehicle_type || '') + '</td>' +
       '<td>' + docsSummary(c) + '</td>' +
       '<td>' + docPill(c.status) + (blocked ? ' <span class="pill p-cancel">موقوف</span>' : '') + '</td>' +
@@ -1004,7 +1007,7 @@ function viewUsers() {
   const q = (usersFilter || '').trim();
   const list = (cache.users || []).filter(u => !q || (u.full_name || '').includes(q) || (u.phone || '').includes(q));
   const rows = list.map(u => '<tr>' +
-    '<td>' + esc(u.full_name || '—') + '</td><td dir="ltr">' + esc(u.phone) + '</td>' +
+    '<td>' + esc(u.full_name || '—') + '</td><td>' + ph(u.phone) + '</td>' +
     '<td>' + (roleAr[u.role] || u.role) + '</td>' +
     '<td>' + money(wmap[u.id] || 0) + '</td>' +
     '<td>' + (pmap[u.id] || 0) + ' نقطة</td>' +
@@ -1071,7 +1074,6 @@ function viewSettings() {
     '<div class="field"><label>خدمة فيرو — نسبة من التوصيل (٪)</label><input id="sServicePct" type="number" step="0.5" value="' + (p.service_fee_percent ?? 0) + '"></div>' +
     '<div class="field"><label>عمولة فيرو من المندوب (٪)</label><input id="sComm" type="number" step="0.5" value="' + (p.courier_commission_pct ?? 0) + '"></div>' +
     '<div class="field"><label>مدة الشهر المجاني (أيام)</label><input id="sFreeDays" type="number" step="1" value="' + (p.free_month_days ?? 30) + '"></div>' +
-    '<div class="field"><label>أقل قيمة طلب (ج.م)</label><input id="sMin" type="number" step="1" value="' + (p.min_order ?? 25) + '"></div>' +
     '<div class="field"><label>خط عرض الفرع</label><input id="sLat" type="number" step="0.0001" value="' + (s.lat ?? 27.1837) + '"></div>' +
     '<div class="field"><label>خط طول الفرع</label><input id="sLng" type="number" step="0.0001" value="' + (s.lng ?? 31.1752) + '"></div>' +
     '<div class="field"><label>لو المحل مردش على الطلب في المهلة</label><select id="sTimeout">' +
@@ -1491,7 +1493,7 @@ function wire() {
       service_fee_percent: Number($('#sServicePct').value),
       courier_commission_pct: Number($('#sComm').value),
       free_month_days: Number($('#sFreeDays').value),
-      min_order: Number($('#sMin').value),
+      min_order: 0,
     };
     const store = { lat: Number($('#sLat').value), lng: Number($('#sLng').value), address: (cache.settings.store || {}).address || 'شارع الجمهورية، أسيوط' };
     const [a, b] = await Promise.all([
