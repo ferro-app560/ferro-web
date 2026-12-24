@@ -62131,7 +62131,7 @@ if(g.e)n=B.f5
 else{n=A.T(22)
 m=A.v(d,f,f,f,B.ev,f,f,f)
 l=A.v(s,f,f,f,A.bv(f,f,B.i.ck(0.8),f,f,f,f,f,f,f,f,11.5,f,f,f,f,1.6,!0,f,f,f,f,f,f,f,f),f,f,f)
-k=A.v(""+g.gPv()+" / "+g.gwc(),f,f,f,B.aC8,f,f,f)
+k=A.v(""+g.gPv()+" \u0645\u0646 "+g.gwc(),f,f,f,B.aC8,f,f,f)
 j=p===0?"\u062e\u062f\u062a \u0628\u0648\u0646\u0635 \u0627\u0644\u062f\u0648\u0631\u0629 \u2014 \u0628\u062f\u0623\u0646\u0627 \u062f\u0648\u0631\u0629 \u062c\u062f\u064a\u062f\u0629":"\u0628\u0627\u0642\u064a "+p+" \u0623\u0635\u062f\u0642\u0627\u0621 \u0648\u062a\u0627\u062e\u062f "+A.k(q)+" \u062c.\u0645 \u0632\u064a\u0627\u062f\u0629"
 i=t.p
 h=g.gaD3()
