@@ -1081,6 +1081,14 @@ function viewSettings() {
     '</div>' +
     '<button class="btn btn-bright" id="sSave" style="max-width:220px">حفظ الإعدادات</button>' +
     '<p class="hint" style="text-align:right;margin-top:14px">التغيير هنا بيسري على كل الطلبات الجديدة فورًا.</p>' +
+    '</div></div>' +
+    '<div class="panel"><div class="panel-head"><h3>كلمة سر لوحة الإدارة</h3></div><div style="padding:18px">' +
+    '<div class="grid2">' +
+      '<div class="field"><label>كلمة السر الجديدة</label><input id="pwNew" type="password" autocomplete="new-password" placeholder="٨ حروف على الأقل" /></div>' +
+      '<div class="field"><label>تأكيد كلمة السر</label><input id="pwNew2" type="password" autocomplete="new-password" /></div>' +
+    '</div>' +
+    '<button class="btn btn-bright" id="pwSave" style="max-width:220px">تغيير كلمة السر</button>' +
+    '<p class="hint" style="text-align:right;margin-top:14px">بعد التغيير، الدخول في المرة الجاية بكلمة السر الجديدة.</p>' +
     '</div></div>';
 }
 
@@ -1094,6 +1102,21 @@ function wire() {
     const { data } = await sb.storage.from('order-invoices').createSignedUrl(path, 3600);
     if (data && data.signedUrl) im.src = data.signedUrl;
   });
+
+  const pwBtn = document.getElementById('pwSave');
+  if (pwBtn) pwBtn.onclick = async () => {
+    const a = (document.getElementById('pwNew').value || '');
+    const b = (document.getElementById('pwNew2').value || '');
+    if (a.length < 8) return toast('كلمة السر ٨ حروف على الأقل');
+    if (a !== b) return toast('كلمتين السر مش زي بعض');
+    pwBtn.disabled = true;
+    const { error } = await sb.auth.updateUser({ password: a });
+    pwBtn.disabled = false;
+    if (error) return toast(error.message);
+    document.getElementById('pwNew').value = '';
+    document.getElementById('pwNew2').value = '';
+    toast('اتغيرت كلمة السر');
+  };
 
   const rs = document.getElementById('reloadSupport');
   if (rs) rs.onclick = async () => { await refreshAll(); render(); toast('اتحدث'); };
