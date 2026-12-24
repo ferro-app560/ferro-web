@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script>window.FERRO_SUPA_URL="https://wessnukjnxszcpnuwzly.supabase.co";window.FERRO_SUPA_KEY="sb_publishable_1Fgdd5XABjhBxxhwiG_Piw_tmRUEiV-";</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>فيرو — لوحة التحكم</title>
@@ -143,6 +142,9 @@
       <a href="#notifications" data-page="notifications">🔔 الإشعارات</a>
       <a href="#wheel" data-page="wheel">🎡 عجلة الحظ</a>
       <a href="#referrals" data-page="referrals">🤝 الإحالات</a>
+      <a href="#points" data-page="points">⭐ النقاط والمكافآت</a>
+      <a href="#bonus" data-page="bonus">🛵 بونص المناديب</a>
+      <a href="#campaigns" data-page="campaigns">📅 الحملات الموسمية</a>
       <a href="#reports" data-page="reports">📈 التقارير</a>
       <a href="#coupons" data-page="coupons">🎟️ الكوبونات</a>
       <a href="#settings" data-page="settings">⚙️ إعدادات التوصيل</a>
@@ -266,9 +268,9 @@ async function boot() {
 
 function route() {
   const h = (location.hash || '#overview').slice(1);
-  page = ['overview','orders','chats','merchants','couriers','products','users','offers','coupons','notifications','wheel','referrals','reports','settings'].includes(h) ? h : 'overview';
+  page = ['overview','orders','chats','merchants','couriers','products','users','offers','coupons','notifications','wheel','referrals','points','bonus','campaigns','reports','settings'].includes(h) ? h : 'overview';
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
-  const titles = { overview:'نظرة عامة', orders:'الطلبات', chats:'المحادثات', merchants:'المتاجر', couriers:'المناديب', products:'المنتجات', users:'المستخدمين', offers:'العروض', notifications:'الإشعارات', wheel:'عجلة الحظ', referrals:'الإحالات', reports:'التقارير والأرباح', coupons:'الكوبونات', settings:'إعدادات التوصيل' };
+  const titles = { overview:'نظرة عامة', orders:'الطلبات', chats:'المحادثات', merchants:'المتاجر', couriers:'المناديب', products:'المنتجات', users:'المستخدمين', offers:'العروض', notifications:'الإشعارات', wheel:'عجلة الحظ', referrals:'الإحالات', points:'النقاط والمكافآت', bonus:'بونص المناديب', campaigns:'الحملات الموسمية', reports:'التقارير والأرباح', coupons:'الكوبونات', settings:'إعدادات التوصيل' };
   $('#pageTitle').textContent = titles[page];
   render();
 }
@@ -330,6 +332,15 @@ async function refreshAll() {
   cache.refStats = { total: 0, completed: 0, paid: 0 };
   cache.refRows = [];
   cache.settings = Object.fromEntries((settings.data || []).map(r => [r.key, r.value]));
+  try {
+    const [br, bl] = await Promise.all([
+      sb.from('courier_bonus_rules').select('*').order('created_at', { ascending: false }),
+      sb.from('courier_bonus_log').select('*').order('created_at', { ascending: false }).limit(100),
+    ]);
+    cache.bonusRules = br.data || [];
+    const names = Object.fromEntries((cache.courierApps || []).map(c => [c.user_id, (c.profiles && c.profiles.full_name) || 'مندوب']));
+    cache.bonusLog = (bl.data || []).map(l => Object.assign({}, l, { courier_name: names[l.courier_id] || '' }));
+  } catch (e) { cache.bonusRules = []; cache.bonusLog = []; }
   $('#lastSync').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG');
 }
 
@@ -376,6 +387,9 @@ function render() {
   else if (page === 'notifications') c.innerHTML = viewNotifications();
   else if (page === 'wheel') c.innerHTML = viewWheel();
   else if (page === 'referrals') c.innerHTML = viewReferrals();
+  else if (page === 'points') c.innerHTML = viewPoints();
+  else if (page === 'bonus') c.innerHTML = viewBonus();
+  else if (page === 'campaigns') c.innerHTML = viewCampaigns();
   else if (page === 'reports') c.innerHTML = viewReports();
   else if (page === 'coupons') c.innerHTML = viewCoupons();
   else if (page === 'settings') c.innerHTML = viewSettings();
@@ -707,21 +721,93 @@ function viewWheel() {
 }
 
 function viewReferrals() {
-  const r = cache.settings.referral || {};
-  const reward = Number(r.reward_amount != null ? r.reward_amount : 100);
-  const cycle = Number(r.cycle_size != null ? r.cycle_size : 3);
-  const refs = cache.refStats || { total: 0, completed: 0, paid: 0 };
-  return '<div class="cards">' + card('إجمالي الإحالات', refs.total) + card('مكتملة', refs.completed) + card('مكافآت مدفوعة', money(refs.paid)) + '</div>' +
-    '<div class="panel"><div class="panel-head"><h3>إعدادات الإحالة</h3></div>' +
+  const r = cache.settings.referrals || {};
+  const per = Number(r.per_friend != null ? r.per_friend : 30);
+  const every = Number(r.bonus_every != null ? r.bonus_every : 3);
+  const bonus = Number(r.bonus_amount != null ? r.bonus_amount : 10);
+  const need = Number(r.required_orders != null ? r.required_orders : 1);
+  return '<div class="panel"><div class="panel-head"><h3>إعدادات الدعوات</h3><span class="who">كل رقم هنا هو اللي بيظهر ويُحسب في التطبيق — مفيش أرقام ثابتة في الكود</span></div>' +
     '<div style="padding:16px" class="grid2">' +
-      '<div class="field"><label>مكافأة الإحالة (جنيه)</label><input id="rAmount" type="number" value="' + reward + '" /></div>' +
-      '<div class="field"><label>عدد الأشخاص في الدورة</label><input id="rCycle" type="number" value="' + cycle + '" /></div>' +
+      '<div class="field"><label>عنوان الحملة في التطبيق</label><input id="rTitle" value="' + esc(r.title || 'رشّح واكسب 30 جنيه لكل صديق') + '" /></div>' +
+      '<div class="field"><label>السطر الصغير تحت العنوان</label><input id="rSub" value="' + esc(r.subtitle || 'تيكتمل المكافأة عند إتمام أول طلب لكل عميل يتم دعوته') + '" /></div>' +
+      '<div class="field"><label>مكافأة كل صديق (جنيه)</label><input id="rPer" type="number" value="' + per + '" /></div>' +
+      '<div class="field"><label>بونص كل كم صديق</label><input id="rEvery" type="number" value="' + every + '" /></div>' +
+      '<div class="field"><label>قيمة البونص (جنيه)</label><input id="rBonus" type="number" value="' + bonus + '" /></div>' +
+      '<div class="field"><label>عدد الأوردرات المطلوبة للصديق</label><input id="rNeed" type="number" value="' + need + '" /></div>' +
     '</div>' +
-    '<div style="padding:0 16px 18px"><button class="btn" id="rSave">حفظ</button></div></div>' +
+    '<div style="padding:0 16px 18px"><button class="btn" id="rSave2">حفظ إعدادات الدعوات</button></div></div>' +
     '<div class="panel"><div class="panel-head"><h3>آخر الإحالات</h3></div>' +
     ((cache.refRows || []).length ? '<table><thead><tr><th>المُحيل</th><th>الجديد</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>' +
       cache.refRows.map(x => '<tr><td>' + esc(x.referrer || '') + '</td><td>' + esc(x.invited || '') + '</td><td>' + esc(x.status_ar || '') + '</td><td>' + dt(x.created_at) + '</td></tr>').join('') +
       '</tbody></table>' : '<div class="empty">مفيش إحالات لسه</div>') + '</div>';
+}
+
+function viewPoints() {
+  const p = cache.settings.points || {};
+  const earn = Number(p.earn_per_order != null ? p.earn_per_order : 10);
+  const tiers = p.tiers || [];
+  const rows = tiers.map((t, i) =>
+    '<tr><td><input data-tpoints="' + i + '" type="number" value="' + Number(t.points || 0) + '" style="width:110px;padding:8px;border:1.5px solid var(--line);border-radius:10px" /></td>' +
+    '<td><select data-tkind="' + i + '" style="padding:8px;border:1.5px solid var(--line);border-radius:10px">' +
+      ['cash','coupon','points'].map(k => '<option value="' + k + '"' + ((t.kind || 'cash') === k ? ' selected' : '') + '>' + ({cash:'فلوس في المحفظة',coupon:'كوبون خصم',points:'نقاط زيادة'}[k]) + '</option>').join('') +
+    '</select></td>' +
+    '<td><input data-tvalue="' + i + '" type="number" value="' + Number(t.value || 0) + '" style="width:100px;padding:8px;border:1.5px solid var(--line);border-radius:10px" /></td>' +
+    '<td><input data-tdays="' + i + '" type="number" value="' + Number(t.days || 7) + '" style="width:90px;padding:8px;border:1.5px solid var(--line);border-radius:10px" /></td>' +
+    '<td class="actions"><button class="mini bad" data-tdel="' + i + '">حذف</button></td></tr>').join('');
+  return '<div class="panel"><div class="panel-head"><h3>كسب النقاط</h3></div>' +
+    '<div style="padding:16px" class="grid2">' +
+      '<div class="field"><label>نقاط لكل أوردر مكتمل</label><input id="pEarn" type="number" value="' + earn + '" /></div>' +
+      '<div class="field"><label>نص توضيحي للعميل</label><input id="pNote" value="' + esc(p.earn_note || 'نقطة عن كل أوردر مكتمل') + '" /></div>' +
+    '</div></div>' +
+    '<div class="panel"><div class="panel-head"><h3>شرائح الاستبدال</h3><span class="who">الشريحة = عدد نقاط، والمكافأة نوعها وحجمها من هنا</span></div>' +
+    (rows ? '<table><thead><tr><th>النقاط</th><th>المكافأة</th><th>القيمة</th><th>صلاحية الكوبون (أيام)</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش شرائح</div>') +
+    '<div style="padding:16px;display:flex;gap:8px"><button class="btn" id="pSave">حفظ النقاط والشرائح</button><button class="btn btn-ghost" id="pTierAdd" style="max-width:220px">إضافة شريحة</button></div></div>';
+}
+
+function viewBonus() {
+  const rules = cache.bonusRules || [];
+  const logs = cache.bonusLog || [];
+  const rows = rules.map(r =>
+    '<tr><td>' + esc(r.title || 'بونص') + '</td><td>' + r.orders_required + '</td><td>' + money(r.amount) + '</td>' +
+    '<td>' + (r.period === 'month' ? 'شهري' : 'إجمالي') + '</td>' +
+    '<td>' + (r.scope === 'all' ? 'كل المناديب' : esc(r.courier_name || 'مندوب محدد')) + '</td>' +
+    '<td>' + (r.is_active ? '<span class="pill" style="background:#E7F7EC;color:#0B6B3A">شغال</span>' : '<span class="pill">موقوف</span>') + '</td>' +
+    '<td class="actions"><button class="mini bad" data-bdel="' + r.id + '">حذف</button></td></tr>').join('');
+  const logRows = logs.map(l =>
+    '<tr><td>' + esc(l.courier_name || '') + '</td><td>' + money(l.amount) + '</td><td>' + l.orders_count + '</td><td>' + dt(l.created_at) + '</td></tr>').join('');
+  return '<div class="panel"><div class="panel-head"><h3>قواعد بونص المناديب</h3><span class="who">الشرط بيتحسب من الأوردرات المكتملة فعلًا، والنزول تلقائي للمحفظة</span></div>' +
+    (rows ? '<table><thead><tr><th>البونص</th><th>عدد الأوردرات</th><th>المبلغ</th><th>المدة</th><th>النطاق</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش قواعد بونص</div>') +
+    '<div style="padding:16px" class="grid2">' +
+      '<div class="field"><label>اسم البونص</label><input id="bTitle" placeholder="مثال: بونص 10 أوردرات" /></div>' +
+      '<div class="field"><label>عدد الأوردرات المطلوبة</label><input id="bOrders" type="number" value="10" /></div>' +
+      '<div class="field"><label>المبلغ (جنيه)</label><input id="bAmount" type="number" value="30" /></div>' +
+      '<div class="field"><label>المدة</label><select id="bPeriod" style="width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px"><option value="all">إجمالي</option><option value="month">شهري</option></select></div>' +
+      '<div class="field"><label>النطاق</label><select id="bScope" style="width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px"><option value="all">كل المناديب</option>' +
+        (cache.courierApps || []).map(c => '<option value="' + c.user_id + '">' + esc((c.profiles && c.profiles.full_name) || 'مندوب') + '</option>').join('') +
+      '</select></div>' +
+    '</div>' +
+    '<div style="padding:0 16px 18px"><button class="btn" id="bAdd">إضافة قاعدة بونص</button></div></div>' +
+    '<div class="panel"><div class="panel-head"><h3>سجل البونص المصروف</h3></div>' +
+    (logRows ? '<table><thead><tr><th>المندوب</th><th>المبلغ</th><th>عدد الأوردرات وقتها</th><th>التاريخ</th></tr></thead><tbody>' + logRows + '</tbody></table>' : '<div class="empty">لسه مفيش بونص اتصرف</div>') + '</div>';
+}
+
+function viewCampaigns() {
+  const cfg = cache.settings.campaigns || {};
+  const list = cfg.list || [];
+  const rows = list.map((c, i) =>
+    '<tr><td>' + esc(c.title || '') + '</td><td>' + esc(c.from || '') + '</td><td>' + esc(c.to || '') + '</td>' +
+    '<td>' + esc(c.condition || '') + '</td><td>' + esc(c.reward || '') + '</td>' +
+    '<td class="actions"><button class="mini bad" data-cdel="' + i + '">حذف</button></td></tr>').join('');
+  return '<div class="panel"><div class="panel-head"><h3>حملات موسمية</h3><span class="who">رمضان، العيد، أو حملة للعملاء كتيري الطلبات — الشروط والمكافأة من هنا</span></div>' +
+    (rows ? '<table><thead><tr><th>الحملة</th><th>من</th><th>إلى</th><th>الشرط</th><th>المكافأة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">مفيش حملات</div>') +
+    '<div style="padding:16px" class="grid2">' +
+      '<div class="field"><label>اسم الحملة</label><input id="cTitle" placeholder="مثال: حملة رمضان" /></div>' +
+      '<div class="field"><label>من تاريخ</label><input id="cFrom" type="date" /></div>' +
+      '<div class="field"><label>إلى تاريخ</label><input id="cTo" type="date" /></div>' +
+      '<div class="field"><label>الشرط</label><input id="cCond" placeholder="مثال: 5 أوردرات في الشهر" /></div>' +
+      '<div class="field"><label>المكافأة</label><input id="cReward" placeholder="مثال: كوبون 20% أو 50 جنيه" /></div>' +
+    '</div>' +
+    '<div style="padding:0 16px 18px"><button class="btn" id="cAdd">إضافة حملة</button></div></div>';
 }
 
 var reviewCourier = null;
@@ -1387,6 +1473,103 @@ function wire() {
     toast('اتحفظ'); await refreshAll(); render();
   };
 }
+
+  // ---------- إعدادات الدعوات ----------
+  const rSave2 = $('#rSave2');
+  if (rSave2) rSave2.onclick = async () => {
+    const val = {
+      title: $('#rTitle').value.trim(),
+      subtitle: $('#rSub').value.trim(),
+      per_friend: Number($('#rPer').value || 0),
+      bonus_every: Math.max(1, Number($('#rEvery').value || 3)),
+      bonus_amount: Number($('#rBonus').value || 0),
+      required_orders: Math.max(1, Number($('#rNeed').value || 1)),
+    };
+    const { error } = await sb.from('app_settings').upsert({ key: 'referrals', value: val });
+    if (error) return toast(error.message);
+    toast('اتحفظت إعدادات الدعوات'); await refreshAll(); render();
+  };
+
+  // ---------- النقاط والشرائح ----------
+  const pSave = $('#pSave');
+  if (pSave) pSave.onclick = async () => {
+    const p = Object.assign({}, cache.settings.points || {});
+    p.earn_per_order = Number($('#pEarn').value || 0);
+    p.earn_note = $('#pNote').value.trim();
+    const tiers = (p.tiers || []).map((t, i) => ({
+      points: Number((document.querySelector('[data-tpoints="' + i + '"]') || {}).value || t.points || 0),
+      kind: (document.querySelector('[data-tkind="' + i + '"]') || {}).value || t.kind || 'cash',
+      value: Number((document.querySelector('[data-tvalue="' + i + '"]') || {}).value || t.value || 0),
+      days: Number((document.querySelector('[data-tdays="' + i + '"]') || {}).value || t.days || 7),
+      label: t.label || '',
+    }));
+    p.tiers = tiers;
+    const { error } = await sb.from('app_settings').upsert({ key: 'points', value: p });
+    if (error) return toast(error.message);
+    toast('اتحفظت النقاط'); await refreshAll(); render();
+  };
+  const pTierAdd = $('#pTierAdd');
+  if (pTierAdd) pTierAdd.onclick = async () => {
+    const p = Object.assign({}, cache.settings.points || {});
+    p.tiers = (p.tiers || []).concat([{ points: 100, kind: 'cash', value: 10, days: 7, label: '' }]);
+    const { error } = await sb.from('app_settings').upsert({ key: 'points', value: p });
+    if (error) return toast(error.message);
+    await refreshAll(); render();
+  };
+  document.querySelectorAll('[data-tdel]').forEach(b => b.onclick = async () => {
+    const p = Object.assign({}, cache.settings.points || {});
+    const tiers = (p.tiers || []).slice();
+    tiers.splice(Number(b.dataset.tdel), 1);
+    p.tiers = tiers;
+    const { error } = await sb.from('app_settings').upsert({ key: 'points', value: p });
+    if (error) return toast(error.message);
+    await refreshAll(); render();
+  });
+
+  // ---------- بونص المناديب ----------
+  const bAdd = $('#bAdd');
+  if (bAdd) bAdd.onclick = async () => {
+    const scope = $('#bScope').value;
+    const { error } = await sb.from('courier_bonus_rules').insert({
+      title: $('#bTitle').value.trim() || 'بونص',
+      orders_required: Number($('#bOrders').value || 10),
+      amount: Number($('#bAmount').value || 0),
+      period: $('#bPeriod').value,
+      scope: scope === 'all' ? 'all' : 'courier',
+      courier_id: scope === 'all' ? null : scope,
+      is_active: true,
+    });
+    if (error) return toast(error.message);
+    toast('اتضافت قاعدة البونص'); await refreshAll(); render();
+  };
+  document.querySelectorAll('[data-bdel]').forEach(b => b.onclick = async () => {
+    const { error } = await sb.from('courier_bonus_rules').delete().eq('id', b.dataset.bdel);
+    if (error) return toast(error.message);
+    await refreshAll(); render();
+  });
+
+  // ---------- الحملات ----------
+  const cAdd = $('#cAdd');
+  if (cAdd) cAdd.onclick = async () => {
+    const cfg = Object.assign({}, cache.settings.campaigns || {});
+    const list = (cfg.list || []).concat([{
+      title: $('#cTitle').value.trim(), from: $('#cFrom').value, to: $('#cTo').value,
+      condition: $('#cCond').value.trim(), reward: $('#cReward').value.trim(),
+    }]);
+    cfg.list = list;
+    const { error } = await sb.from('app_settings').upsert({ key: 'campaigns', value: cfg });
+    if (error) return toast(error.message);
+    toast('اتضافت الحملة'); await refreshAll(); render();
+  };
+  document.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => {
+    const cfg = Object.assign({}, cache.settings.campaigns || {});
+    const list = (cfg.list || []).slice();
+    list.splice(Number(b.dataset.cdel), 1);
+    cfg.list = list;
+    const { error } = await sb.from('app_settings').upsert({ key: 'campaigns', value: cfg });
+    if (error) return toast(error.message);
+    await refreshAll(); render();
+  });
 
 // ==================== البدء ====================
 (async () => {
