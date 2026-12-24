@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.FERRO_BUILD="20261224204227";</script>
+<script>window.FERRO_BUILD="20261224225943";</script>
 <script>(function(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){if(v&&v.build&&v.build!==window.FERRO_BUILD){location.replace("index.html?v="+v.build);}}).catch(function(){});}catch(e){}})();</script>
 
   <!--
@@ -49,7 +49,7 @@
 </head>
 <body>
   <!--
-    You can customize the "flutter_bootstrap_20261224204227.js" script.
+    You can customize the "flutter_bootstrap_20261224225943.js" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -57,13 +57,13 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script>window.flutterConfiguration={canvasKitBaseUrl:"/canvaskit/"};</script>
-<script src="flutter_bootstrap_20261224204227.js" async></script>
+<script src="flutter_bootstrap_20261224225943.js" async></script>
 <script>
 /* إشعارات فيرو: تسجيل الجهاز عبر Web Push القياسي (بدون Firebase) */
 (function(){
-  var VAPID_PUBLIC = "BIr-NXjqxXMrU01fJvaQtJG77MFWyUDh2JWCJ6hYNZD0hzv88vNE8sgUkv5cOAP1CLo0luXXLumDq1AXS_ufEo0";
   var SB = "https://wessnukjnxszcpnuwzly.supabase.co";
-  var SBKEY = "sb_publishable_MhLsHGf0oKI18UiPleAM9A_4FNUPxvH";
+  var SBKEY = "sb_publishable_1Fgdd5XABjhBxxhwiG_Piw_tmRUEiV-";
+  var VAPID_PUBLIC = "";
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
   function b64ToBytes(b64){
     var pad = '='.repeat((4 - b64.length % 4) % 4);
@@ -88,6 +88,17 @@
     busy = true;
     try {
       // المسار نسبي لمسار التطبيق (ferro-web/) مش لجذر الدومين
+      if (!VAPID_PUBLIC) {
+        try {
+          var kr = await fetch(SB + '/rest/v1/rpc/push_public_key', {
+            method: 'POST',
+            headers: { 'apikey': SBKEY, 'Authorization': 'Bearer ' + SBKEY, 'Content-Type': 'application/json' },
+            body: '{}'
+          });
+          VAPID_PUBLIC = await kr.json();
+        } catch(e) {}
+        if (!VAPID_PUBLIC) { busy = false; return; }
+      }
       var swUrl = new URL('push-sw.js', document.baseURI).href;
       var reg = await navigator.serviceWorker.register(swUrl);
       await navigator.serviceWorker.ready;
