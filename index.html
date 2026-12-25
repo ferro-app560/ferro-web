@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.FERRO_BUILD="20261225021132";</script>
+<script>window.FERRO_BUILD="20261225021515";</script>
 <script>(function(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){if(v&&v.build&&v.build!==window.FERRO_BUILD){location.replace("index.html?v="+v.build);}}).catch(function(){});}catch(e){}})();</script>
 
   <!--
@@ -52,49 +52,9 @@
 </head>
 <body>
 
-<style>
-  #ferro-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:18px;background:#05342C;
-    transition:opacity .35s ease;font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif}
-  #ferro-splash.hide{opacity:0;pointer-events:none}
-  #ferro-splash .mark{width:104px;height:104px;border-radius:26px;background:#0A4A3C;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.28)}
-  #ferro-splash .name{color:#D7F25C;font-size:26px;font-weight:800;letter-spacing:1px}
-  #ferro-splash .tag{color:#9FB3AC;font-size:12.5px;margin-top:-10px}
-  #ferro-splash .bar{width:120px;height:3px;border-radius:3px;background:rgba(215,242,92,.22);overflow:hidden}
-  #ferro-splash .bar i{display:block;width:40%;height:100%;border-radius:3px;background:#D7F25C;
-    animation:ferrobar 1.1s ease-in-out infinite}
-  @keyframes ferrobar{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
-</style>
-<div id="ferro-splash" dir="rtl">
-  <div class="mark">
-    <svg width="58" height="58" viewBox="0 0 100 100" aria-hidden="true">
-      <rect x="18" y="16" width="17" height="70" rx="8" fill="#D7F25C"/>
-      <rect x="18" y="16" width="64" height="17" rx="8" fill="#D7F25C"/>
-      <rect x="18" y="45" width="46" height="17" rx="8" fill="#D7F25C"/>
-      <path d="M52 74c14 4 28 0 32-10" stroke="#1F5A3F" stroke-width="9" stroke-linecap="round" fill="none"/>
-    </svg>
-  </div>
-  <div class="name">فيرو</div>
-  <div class="tag">توصيل كل حاجة من أي مكان</div>
-  <div class="bar"><i></i></div>
-</div>
-<script>
-  (function(){
-    var el=document.getElementById('ferro-splash');
-    function hide(){ if(!el||el.classList.contains('hide'))return; el.classList.add('hide'); setTimeout(function(){el.remove()},400); }
-    window.addEventListener('flutter-first-frame', hide);
-    var seen=false;
-    var mo=new MutationObserver(function(){
-      var c=document.querySelector('flt-glass-pane, flutter-view, flt-scene-host');
-      if(c&&!seen){ seen=true; setTimeout(hide,300); mo.disconnect(); }
-    });
-    mo.observe(document.body,{childList:true,subtree:true});
-    setTimeout(hide, 12000);
-  })();
-</script>
+
   <!--
-    You can customize the "flutter_bootstrap_20261225021132.js" script.
+    You can customize the "flutter_bootstrap_20261225021515.js" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -102,7 +62,7 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script>window.flutterConfiguration={canvasKitBaseUrl:"/canvaskit/"};</script>
-<script src="flutter_bootstrap_20261225021132.js" async></script>
+<script src="flutter_bootstrap_20261225021515.js" async></script>
 <script>
 /* إشعارات فيرو: تسجيل الجهاز عبر Web Push القياسي (بدون Firebase) */
 (function(){
@@ -185,11 +145,11 @@
 })();
 </script>
 
-<div id="ferro-boot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#444;font-size:16px;z-index:9999">جاري التحميل…</div>
+<div id="ferro-boot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#444;font-size:16px;z-index:2147483647">جاري التحميل…</div>
 <script>
 (function(){
   var box=document.getElementById('ferro-boot');
-  function show(m){ if(!box) return; box.style.cssText='position:fixed;inset:0;padding:14px;background:#fff;color:#b00020;font:12px/1.5 monospace;white-space:pre-wrap;z-index:99999;overflow:auto'; box.textContent='boot error:\n'+m; }
+  function show(m){ if(!box) return; box.style.cssText='position:fixed;inset:0;padding:14px;background:#fff;color:#b00020;font:12px/1.5 monospace;white-space:pre-wrap;z-index:21474836479;overflow:auto'; box.textContent='boot error:\n'+m; }
   window.addEventListener('error', function(e){ show((e.message||'')+' @ '+(e.filename||'')+':'+(e.lineno||'')+'\n'+((e.error&&e.error.stack)||'')); });
   window.addEventListener('unhandledrejection', function(e){ show('rejection: '+String(e.reason&&(e.reason.stack||e.reason.message||e.reason))); });
   setTimeout(function(){
@@ -203,6 +163,47 @@
   setTimeout(function(){ if(box&&!document.querySelector('flutter-view')) box.textContent='التطبيق لسه بيحمّل… لو فضل كده جرّب تحديث الصفحة'; }, 20000);
   var t=setInterval(function(){ if(document.querySelector('flutter-view')){ clearInterval(t); if(box) box.remove(); } }, 300);
 })();
+</script>
+<style>
+  #ferro-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px;background:#05342C;
+    transition:opacity .35s ease;font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif}
+  #ferro-splash.hide{opacity:0;pointer-events:none}
+  #ferro-splash .mark{width:104px;height:104px;border-radius:26px;background:#0A4A3C;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+  #ferro-splash .name{color:#D7F25C;font-size:26px;font-weight:800;letter-spacing:1px}
+  #ferro-splash .tag{color:#9FB3AC;font-size:12.5px;margin-top:-10px}
+  #ferro-splash .bar{width:120px;height:3px;border-radius:3px;background:rgba(215,242,92,.22);overflow:hidden}
+  #ferro-splash .bar i{display:block;width:40%;height:100%;border-radius:3px;background:#D7F25C;
+    animation:ferrobar 1.1s ease-in-out infinite}
+  @keyframes ferrobar{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+</style>
+<div id="ferro-splash" dir="rtl">
+  <div class="mark">
+    <svg width="58" height="58" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="18" y="16" width="17" height="70" rx="8" fill="#D7F25C"/>
+      <rect x="18" y="16" width="64" height="17" rx="8" fill="#D7F25C"/>
+      <rect x="18" y="45" width="46" height="17" rx="8" fill="#D7F25C"/>
+      <path d="M52 74c14 4 28 0 32-10" stroke="#1F5A3F" stroke-width="9" stroke-linecap="round" fill="none"/>
+    </svg>
+  </div>
+  <div class="name">فيرو</div>
+  <div class="tag">توصيل كل حاجة من أي مكان</div>
+  <div class="bar"><i></i></div>
+</div>
+<script>
+  (function(){
+    var el=document.getElementById('ferro-splash');
+    function hide(){ if(!el||el.classList.contains('hide'))return; el.classList.add('hide'); setTimeout(function(){el.remove()},400); }
+    window.addEventListener('flutter-first-frame', hide);
+    var seen=false;
+    var mo=new MutationObserver(function(){
+      var c=document.querySelector('flt-glass-pane, flutter-view, flt-scene-host');
+      if(c&&!seen){ seen=true; setTimeout(hide,300); mo.disconnect(); }
+    });
+    mo.observe(document.body,{childList:true,subtree:true});
+    setTimeout(hide, 12000);
+  })();
 </script>
 </body>
 </html>
