@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.FERRO_BUILD="20261225024504";</script>
+<script>window.FERRO_BUILD="20261225025054";</script>
 <script>(function(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){if(v&&v.build&&v.build!==window.FERRO_BUILD){location.replace("index.html?v="+v.build);}}).catch(function(){});}catch(e){}})();</script>
 
   <!--
@@ -54,7 +54,7 @@
 
 
   <!--
-    You can customize the "flutter_bootstrap_20261225024504.js" script.
+    You can customize the "flutter_bootstrap_20261225025054.js" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.
 
@@ -62,7 +62,7 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script>window.flutterConfiguration={canvasKitBaseUrl:"/canvaskit/"};</script>
-<script src="flutter_bootstrap_20261225024504.js" async></script>
+<script src="flutter_bootstrap_20261225025054.js" async></script>
 <script>
 /* إشعارات فيرو: تسجيل الجهاز عبر Web Push القياسي (بدون Firebase) */
 (function(){
@@ -167,8 +167,8 @@
 <style>
   #ferro-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:18px;background:#05342C;
-    transition:opacity .35s ease;font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif}
-  #ferro-splash.hide{opacity:0;pointer-events:none}
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif}
+  #ferro-splash.hide{display:none}
   #ferro-splash .mark{width:104px;height:104px;border-radius:26px;background:#0A4A3C;
     display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.28)}
   #ferro-splash .name{color:#D7F25C;font-size:26px;font-weight:800;letter-spacing:1px}
@@ -194,7 +194,7 @@
 <script>
   (function(){
     var el=document.getElementById('ferro-splash');
-    function hide(){ if(!el||el.classList.contains('hide'))return; el.classList.add('hide'); setTimeout(function(){el.remove()},400); }
+    function hide(){ if(!el||el.classList.contains('hide'))return; el.classList.add('hide'); el.remove(); }
     window.addEventListener('flutter-first-frame', hide);
     var seen=false;
     var mo=new MutationObserver(function(){
