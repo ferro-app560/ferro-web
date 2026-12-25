@@ -283,7 +283,7 @@ window.addEventListener('hashchange', route);
 async function refreshOrders() {
   const { data } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(300);
   cache.orders = data || [];
-  $('#lastSync').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG');
+  $('#lastSync').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   if (page === 'overview' || page === 'orders') render();
 }
 
@@ -344,13 +344,13 @@ async function refreshAll() {
     const names = Object.fromEntries((cache.courierApps || []).map(c => [c.user_id, (c.profiles && c.profiles.full_name) || 'مندوب']));
     cache.bonusLog = (bl.data || []).map(l => Object.assign({}, l, { courier_name: names[l.courier_id] || '' }));
   } catch (e) { cache.bonusRules = []; cache.bonusLog = []; }
-  $('#lastSync').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG');
+  $('#lastSync').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 }
 
 // ==================== مساعدات العرض ====================
 const STATUS = {
   searching: ['جاري البحث عن مندوب', 'p-search'],
-  accepted: ['قبله مندوب', 'p-active'],
+  accepted: ['قبل الطلب', 'p-active'],
   picked_up: ['اتشحن', 'p-active'],
   on_the_way: ['في الطريق', 'p-active'],
   delivered: ['اتسلّم', 'p-done'],
