@@ -71529,7 +71529,7 @@ $S:834}
 A.b2Y.prototype={
 $2(a,b){var s=this.a,r=!1
 if(s.d)if(!s.e){r=s.a.c
-r=r.r&&r.f===B.dq}if(r){s.e=!0
+r=r.r&&r.w&&r.f===B.dq}if(r){s.e=!0
 $.ao.RG$.push(new A.b2V(s))}if(!s.d)return new A.MX(new A.b2W(s),null)
 r=s.a.c
 if(!r.w)return new A.KG(new A.b2X(s),null)
